@@ -1,0 +1,88 @@
+blueprint:
+  name: Eguraldi · Resumen programado / Laburpen programatua
+  description: >-
+    Resumen meteorológico a la hora y los días elegidos, con HA en segundo plano.
+    Requiere Eguraldi 0.13.0. Envío desactivado por defecto, sin destinatario automático.
+    Usa {{ eguraldi_message }} y, si lo admite tu destino, {{ eguraldi_title }}.
+    Telegram, móvil o voz se configuran previamente en HA y se eligen en las acciones.
+    No recupera horarios perdidos si HA estaba apagado. No inventa datos ausentes.
+  domain: automation
+  homeassistant:
+    min_version: 2026.8.0
+  source_url: https://github.com/GOG23-Software-Studio/eguraldi/blob/main/blueprints/automation/eguraldi/daily_summary.yaml
+  input:
+    enabled:
+      name: Activar envío / Bidalketa aktibatu
+      default: false
+      selector:
+        boolean:
+    locality:
+      name: Localidad de Eguraldi / Eguraldiren herria
+      selector:
+        config_entry:
+          integration: euskalmet_local
+    time:
+      name: Hora / Ordua
+      default: '09:15:00'
+      selector:
+        time:
+    days:
+      name: Días / Egunak
+      default: [mon, tue, wed, thu, fri, sat, sun]
+      selector:
+        select:
+          multiple: true
+          options:
+            - {value: mon, label: Lunes / Astelehena}
+            - {value: tue, label: Martes / Asteartea}
+            - {value: wed, label: Miércoles / Asteazkena}
+            - {value: thu, label: Jueves / Osteguna}
+            - {value: fri, label: Viernes / Ostirala}
+            - {value: sat, label: Sábado / Larunbata}
+            - {value: sun, label: Domingo / Igandea}
+    sections:
+      name: Contenido / Edukia
+      default: [current, today, alerts]
+      selector:
+        select:
+          multiple: true
+          options:
+            - {value: current, label: Temperatura de la estación / Estazioko tenperatura}
+            - {value: today, label: Previsión de hoy / Gaurko iragarpena}
+            - {value: alerts, label: Avisos / Abisuak}
+    language:
+      name: Idioma del mensaje / Mezuaren hizkuntza
+      default: es
+      selector:
+        select:
+          options: [es, eu]
+    delivery:
+      name: Acciones de envío / Bidalketa-ekintzak
+      description: Usa {{ eguraldi_message }} como mensaje y {{ eguraldi_title }} como título.
+      default: []
+      selector:
+        action:
+variables:
+  eguraldi_enabled: !input enabled
+  eguraldi_days: !input days
+triggers:
+  - trigger: time
+    at: !input time
+actions:
+  - condition: template
+    value_template: >-
+      {{ eguraldi_enabled and ['mon','tue','wed','thu','fri','sat','sun'][now().weekday()]
+         in eguraldi_days }}
+  - action: euskalmet_local.notification_summary
+    data:
+      entry_id: !input locality
+      language: !input language
+      sections: !input sections
+    response_variable: eguraldi_summary
+  - condition: template
+    value_template: "{{ eguraldi_summary.available }}"
+  - variables:
+      eguraldi_title: "{{ eguraldi_summary.title }}"
+      eguraldi_message: "{{ eguraldi_summary.message }}"
+  - sequence: !input delivery
+mode: single

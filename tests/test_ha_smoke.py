@@ -271,6 +271,7 @@ def test_locality_options_apply_once_keep_identity_and_allow_manual_station(
             "station",
             "microclimate",
             "laundry",
+            "notifications",
         ]
         result = await flow.async_step_locality({"locality": "Bilbao"})
         assert result["step_id"] == "place"
@@ -319,6 +320,23 @@ def test_locality_options_reject_duplicates_without_changes(monkeypatch):
         result = await flow.async_step_place({"place": "2"})
         assert result["reason"] == "already_configured"
         assert not updates and entry.data["locality"] == "Ortuella"
+
+    asyncio.run(scenario())
+
+
+def test_notification_options_default_off_and_preserve_existing_settings(monkeypatch):
+    async def scenario():
+        flow, entry, updates, _ = options_locality_fixture(monkeypatch)
+        entry.options = {"microclimate_enabled": True, "laundry_enabled": False}
+        form = await flow.async_step_notifications()
+        assert form["data_schema"]({}) == {"official_alerts_enabled": False}
+        result = await flow.async_step_notifications({"official_alerts_enabled": True})
+        assert result["data"] == {
+            "microclimate_enabled": True,
+            "laundry_enabled": False,
+            "official_alerts_enabled": True,
+        }
+        assert not updates
 
     asyncio.run(scenario())
 

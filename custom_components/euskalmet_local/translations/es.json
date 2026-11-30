@@ -403,7 +403,8 @@
           "station": "Cambiar estación",
           "home_assistant": "Usar ubicación de Home Assistant",
           "microclimate": "Microclima de tu casa",
-          "laundry": "Avisos de ropa tendida"
+          "laundry": "Avisos de ropa tendida",
+          "notifications": "Notificaciones"
         }
       },
       "locality": {
@@ -451,6 +452,13 @@
           "laundry_end": "Hasta",
           "laundry_cooldown_minutes": "Intervalo mínimo entre avisos (minutos)"
         }
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "description": "Opcional y desactivado por defecto. Este interruptor permite eventos locales de avisos nuevos, que suben de nivel o entran en vigor. No envía mensajes ni selecciona destinatarios.\n\n1. Importa el blueprint de [avisos oficiales](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) o [resumen programado](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml).\n2. Crea una automatización, elige localidad, idioma, filtros y tus acciones de envío. Usa {{ eguraldi_message }} como mensaje.\n3. Activa «Activar envío» en la automatización. Para avisos oficiales, activa también el interruptor de este formulario.\n\nEl resumen programado no necesita este interruptor. Telegram, móvil o voz deben estar configurados previamente en HA. Cambia el horario o desactiva los envíos desde Automatizaciones. Los errores de entrega se consultan en sus trazas.",
+        "data": {
+          "official_alerts_enabled": "Activar eventos de avisos oficiales"
+        }
       }
     },
     "error": {
@@ -492,6 +500,21 @@
         },
         "microclimate_outdoors_confirmed": {
           "name": "Confirmo que mide el exterior y está protegido del sol directo"
+        }
+      }
+    },
+    "notification_summary": {
+      "name": "Preparar resumen de notificación",
+      "description": "Devuelve un resumen sin enviar mensajes. Solo usa datos vigentes de la localidad elegida.",
+      "fields": {
+        "entry_id": {
+          "name": "Localidad"
+        },
+        "language": {
+          "name": "Idioma"
+        },
+        "sections": {
+          "name": "Contenido"
         }
       }
     }

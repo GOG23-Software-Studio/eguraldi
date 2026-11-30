@@ -47,6 +47,10 @@ Su desarrollo propio se centra en conectar esa información con cada hogar:
 
 [Comparación documentada con la original](docs/DIFFERENCES.md) · [Inclusión y validación en HACS](docs/HACS_READINESS.md)
 
+## Notificaciones sin abrir el panel
+
+Dos blueprints opcionales: **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Elige acciones de Telegram, aplicación móvil, notificación de HA o cualquier destino que tengas configurado. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
+
 ## Titulares de Eguraldi
 
 Un carrusel de una línea con tiempo actual, lluvia y viento previstos, mínimas/máximas, planes, Microclima y actualizaciones, además de los avisos oficiales. Activa los temas, cambia su orden, velocidad y longitud desde el editor. Las probabilidades aparecen solo si la fuente las publica; los datos caducados se omiten. [Configurar titulares](docs/HEADLINES.md).

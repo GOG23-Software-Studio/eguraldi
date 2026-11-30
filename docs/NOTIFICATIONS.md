@@ -1,0 +1,44 @@
+# Avisos y resumen programado
+
+Desde Eguraldi 0.13.0 puedes recibir información aunque el panel de HA no esté abierto. Home Assistant debe seguir encendido y conectado. Hay dos blueprints independientes, desactivados por defecto y sin destinatarios preseleccionados.
+
+## Configuración desde Home Assistant
+
+1. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones**.
+2. Usa el enlace para importar el blueprint que quieras. También están disponibles en [Avisos oficiales](../blueprints/automation/eguraldi/official_alerts.yaml) y [Resumen programado](../blueprints/automation/eguraldi/daily_summary.yaml).
+3. Crea una automatización, selecciona tu localidad de Eguraldi, el idioma del mensaje (castellano o euskera) y las opciones.
+4. En **Acciones de envío**, añade la acción de notificación que ya utilices en HA: Telegram, aplicación móvil, notificación persistente, voz u otro destino. Puedes añadir varias acciones.
+5. En el campo de mensaje utiliza `{{ eguraldi_message }}`. Si el destino admite título, utiliza `{{ eguraldi_title }}`. El destinatario y cualquier formato especial del servicio se configuran en esa misma acción.
+6. Activa **Activar envío** en el blueprint, guarda y habilita la automatización. **Para avisos oficiales, activa después el interruptor de avisos en la configuración de Eguraldi**. El resumen programado no necesita ese interruptor.
+
+Los blueprints se importan por separado; instalar o actualizar Eguraldi desde HACS no crea automatizaciones ni reemplaza las existentes. Los enlaces de importación requieren acceso al repositorio público desde HA. No se modifica ningún resumen diario que ya tengas.
+
+## Avisos oficiales de tu zona
+
+Puedes elegir nivel mínimo (amarillo, naranja o rojo), fenómenos y cuándo recibirlos: al publicarse para las próximas 48 horas o cuando entren en vigor. El nivel mínimo inicial es **naranja**. Sin seleccionar fenómenos se admiten todos.
+
+El mensaje incluye localidad, nivel, fenómeno, periodo con fecha y hora local, texto oficial y fuente. Se refiere a la **zona de avisos de la localidad**, no a una predicción exacta para tu vivienda. Solo se envían periodos verificables, no finalizados y con datos completos actualizados en los últimos 45 minutos.
+
+Eguraldi recuerda los avisos procesados entre reinicios. Una subida de nivel puede generar otro aviso. En el modo «al publicarse» no se repite simplemente por entrar en vigor; en el modo «en vigor» se espera al comienzo. Un cambio de localidad reinicia el ámbito; cambiar de estación no lo reinicia. No se notifican cancelaciones ni finales.
+
+**Configura y habilita primero la automatización, y activa el monitor al final.** Los eventos procesados mientras una automatización estaba deshabilitada o filtraba ese aviso no se reproducen después. Al habilitar el monitor, los avisos vigentes no procesados pueden notificarse inmediatamente.
+
+El registro local evita repeticiones; no es una confirmación de entrega. Si HA se interrumpe entre guardar el registro y ejecutar la automatización, o falla el destino, el mensaje puede no llegar y no se reintenta automáticamente. Consulta las trazas de la automatización y el estado de tu servicio de notificaciones. Estos mensajes complementan los canales oficiales.
+
+## Resumen a la hora elegida
+
+Elige hora, días y contenido. La hora inicial es **09:15**, pero el envío está desactivado hasta que lo actives expresamente.
+
+- Temperatura actual medida en la estación, si tiene menos de 45 minutos.
+- Previsión de hoy: estado del cielo y mínima/máxima cuando la fuente los proporciona y la previsión está actualizada.
+- Avisos oficiales publicados para tu zona. Si no se pueden comprobar, se indica; no se anuncia que no haya riesgos basándose en datos caducados.
+
+No se inventan probabilidades de lluvia ni se usa la temperatura de la estación como si fuera una medición de tu casa. Las secciones sin datos se omiten, salvo la indicación de avisos no comprobables. Si no hay contenido, no se ejecuta el envío. Si HA estaba apagado a la hora programada, no se recupera ese envío.
+
+La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message` y `available`; por sí sola no envía nada.
+
+## Ejemplo de una acción de envío
+
+Para comprobar el formato dentro de HA, puedes elegir **Notificaciones persistentes: Crear** e introducir las dos variables de mensaje y título. Para Telegram o el móvil, selecciona la acción correspondiente de tu instalación y su destinatario. Eguraldi no solicita tokens de Telegram ni guarda credenciales de esos servicios.
+
+Si Telegram tiene formato Markdown o HTML activado, configura la acción para texto plano o adapta el escapado a ese servicio: el comunicado oficial puede contener caracteres especiales. Puedes comprobar el mensaje con la acción de resumen antes de elegir un destinatario real.

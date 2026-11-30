@@ -1,0 +1,101 @@
+blueprint:
+  name: Eguraldi · Avisos oficiales / Abisu ofizialak
+  description: >-
+    Avisos de Euskalmet para una localidad de Eguraldi, sin abrir el panel.
+    Requiere Eguraldi 0.13.0 y activar los eventos desde Configurar → Notificaciones.
+    El envío está desactivado por defecto. Elige tus acciones de Telegram, móvil,
+    notificación persistente o voz y usa {{ eguraldi_message }} en su mensaje.
+    {{ eguraldi_title }} contiene el título. No se elige destinatario automáticamente.
+    Los avisos son regionales para la zona de la localidad, no mediciones en casa.
+  domain: automation
+  homeassistant:
+    min_version: 2026.8.0
+  source_url: https://github.com/GOG23-Software-Studio/eguraldi/blob/main/blueprints/automation/eguraldi/official_alerts.yaml
+  input:
+    enabled:
+      name: Activar envío / Bidalketa aktibatu
+      default: false
+      selector:
+        boolean:
+    locality:
+      name: Localidad de Eguraldi / Eguraldiren herria
+      selector:
+        config_entry:
+          integration: euskalmet_local
+    minimum_level:
+      name: Nivel mínimo / Gutxieneko maila
+      default: orange
+      selector:
+        select:
+          options:
+            - {value: yellow, label: Amarillo / Horia}
+            - {value: orange, label: Naranja / Laranja}
+            - {value: red, label: Rojo / Gorria}
+    causes:
+      name: Fenómenos / Fenomenoak
+      description: Lista vacía = todos / Zerrenda hutsa = guztiak.
+      default: []
+      selector:
+        select:
+          multiple: true
+          options:
+            - {value: PERSISTENT_PRECIPITATIONS, label: Lluvia persistente / Euri iraunkorra}
+            - {value: HEAVY_PRECIPITATIONS, label: Lluvia intensa / Euri handia}
+            - {value: WIND_ON_EXPOSED_ZONES, label: Viento expuesto / Haizeguneak}
+            - {value: WIND_ON_NOT_EXPOSED_ZONES, label: Viento / Haizea}
+            - {value: HIGH_TEMPERATURES, label: Calor / Beroa}
+            - {value: LOW_TEMPERATURES, label: Frío / Hotza}
+            - {value: SNOW, label: Nieve / Elurra}
+            - {value: FROST, label: Heladas / Izozteak}
+            - {value: WAVES, label: Oleaje / Olatuak}
+            - {value: MARITIME_COASTAL_RISK, label: Riesgo marítimo / Itsas arriskua}
+    timing:
+      name: Cuándo avisar / Noiz abisatu
+      default: announced
+      selector:
+        select:
+          options:
+            - {value: announced, label: Al publicarse o empeorar / Argitaratzean edo okertzean}
+            - {value: active, label: En vigor o empeora / Indarrean edo okertzen}
+    language:
+      name: Idioma del mensaje / Mezuaren hizkuntza
+      default: es
+      selector:
+        select:
+          options: [es, eu]
+    delivery:
+      name: Acciones de envío / Bidalketa-ekintzak
+      description: Usa {{ eguraldi_message }} como mensaje y {{ eguraldi_title }} como título.
+      default: []
+      selector:
+        action:
+variables:
+  eguraldi_enabled: !input enabled
+  eguraldi_minimum: !input minimum_level
+  eguraldi_causes: !input causes
+  eguraldi_timing: !input timing
+  eguraldi_language: !input language
+triggers:
+  - trigger: event
+    event_type: euskalmet_local_official_alert
+    event_data:
+      entry_id: !input locality
+actions:
+  - condition: template
+    value_template: "{{ eguraldi_enabled and trigger is defined and trigger.platform == 'event' }}"
+  - variables:
+      eguraldi_event: "{{ trigger.event.data }}"
+  - condition: template
+    value_template: >-
+      {{ {'yellow':1,'orange':2,'red':3}.get(eguraldi_event.level,0)
+         >= {'yellow':1,'orange':2,'red':3}[eguraldi_minimum]
+         and (not eguraldi_causes or eguraldi_event.cause in eguraldi_causes)
+         and ((eguraldi_timing == 'active' and eguraldi_event.phase == 'active')
+           or (eguraldi_timing == 'announced' and eguraldi_event.reason != 'started'))
+         and as_timestamp(eguraldi_event.ends_at, 0) > as_timestamp(now()) }}
+  - variables:
+      eguraldi_title: "{{ eguraldi_event.messages[eguraldi_language].title }}"
+      eguraldi_message: "{{ eguraldi_event.messages[eguraldi_language].message }}"
+  - sequence: !input delivery
+mode: queued
+max: 25

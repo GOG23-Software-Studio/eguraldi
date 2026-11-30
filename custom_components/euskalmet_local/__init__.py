@@ -132,6 +132,12 @@ async def async_setup_entry(
     hass.data[DOMAIN].setdefault("coordinators", {})[entry.entry_id] = coordinator
 
     entry.runtime_data = coordinator
+    if entry.options.get("official_alerts_enabled", False):
+        from .notifications import OfficialAlertMonitor
+
+        monitor = OfficialAlertMonitor(hass, entry, coordinator)
+        await monitor.async_initialize()
+        monitor.async_start()
     from .laundry import LaundryCoordinator
 
     laundry = LaundryCoordinator(hass, entry)

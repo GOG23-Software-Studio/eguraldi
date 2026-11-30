@@ -6,7 +6,7 @@
 
 <script type="module">
 
-import {EuskalmetLocalCard} from '/euskalmet_local_static/euskalmet-local-card.js?v=0.12.1-controls';
+import {EuskalmetLocalCard} from '/euskalmet_local_static/euskalmet-local-card.js?v=0.13.0-controls';
 
 const now=new Date().setMinutes(0,0,0),loc={entry_id:'demo',locality:'Ortuella',station:'Arboleda',location_source:'home_assistant',distance_km:1.8,latitude:43.31,longitude:-3.05,entities:{weather:'weather.demo',temperature:'sensor.demo_temperature',humidity:'sensor.demo_humidity',precipitation_today:'sensor.demo_rain',temperature_min_today:'sensor.demo_min',temperature_max_today:'sensor.demo_max',wind_gust_max_today:'sensor.demo_gust',irradiance:'sensor.demo_irradiance'}};
 
@@ -33,7 +33,7 @@ if(['headlines','alerts','all'].includes(view)){
  {...base,cause:'PERSISTENT_PRECIPITATIONS',level:'orange',valid_for:at(1,0),starts_at:at(1,0),ends_at:at(1,9),description:'Alerta Naranja por precipitaciones persistentes desde las 00 hasta las 09 hora local. La lluvia puede continuar durante la madrugada.',descriptions_by_language:{eu:'Alerta Laranja prezipitazio iraunkorragatik. Goizaldean euria egiten jarrai dezake.'}},
  ]}};
 }
-if(view==='headlines'){document.querySelector('.grid').style.cssText='max-width:1100px;grid-template-columns:minmax(0,1fr)';Object.assign(hass.states['weather.demo'].attributes,{alerts_updated:new Date().toISOString(),alerts_stale:false});hass.states['weather.demo'].last_updated=new Date().toISOString();hass.states['update.demo_eguraldi']={state:'on',attributes:{latest_version:'0.12.1 (demo)',friendly_name:'Eguraldi'}};}
+if(view==='headlines'){document.querySelector('.grid').style.cssText='max-width:1100px;grid-template-columns:minmax(0,1fr)';Object.assign(hass.states['weather.demo'].attributes,{alerts_updated:new Date().toISOString(),alerts_stale:false});hass.states['weather.demo'].last_updated=new Date().toISOString();hass.states['update.demo_eguraldi']={state:'on',attributes:{latest_version:'0.13.0 (demo)',friendly_name:'Eguraldi'}};}
 if(view==='day_summary'){document.querySelector('.grid').style.cssText='max-width:900px;grid-template-columns:minmax(0,1fr)';loc.entities.alert_level='sensor.demo_alert';hass.states['sensor.demo_alert']={state:'none',attributes:{alerts:[]}};Object.assign(hass.states['weather.demo'].attributes,{alerts_updated:new Date().toISOString(),alerts_stale:false});for(let i=0;i<hourly.length;i++){hourly[i].temperature=19;hourly[i].humidity=60;hourly[i].precipitation=i<8?0:1;hourly[i].condition=i<8?'partlycloudy':'rainy';}daily[1].condition='sunny';daily[2].condition='partlycloudy';if(new URLSearchParams(location.search).get('state')==='stale')hass.states['weather.demo'].attributes.alerts_stale=true;}
 if(view==='vehicle_wash'){document.querySelector('.grid').style.cssText='max-width:960px;grid-template-columns:minmax(0,1fr)';['rainy','partlycloudy','sunny','cloudy','rainy','partlycloudy','rainy'].forEach((condition,i)=>daily[i].condition=condition);}
 if(view==='outing'){document.querySelector('.grid').style.cssText='max-width:760px;grid-template-columns:minmax(0,1fr)';for(let i=0;i<hourly.length;i++){hourly[i].temperature=i<6?18-i*.3:12;hourly[i].wind_speed=i<6?8:24;hourly[i].precipitation=i>=6?.6:0;hourly[i].condition=i>=6?'rainy':'partlycloudy';}if(new URLSearchParams(location.search).get('state')==='missing')for(const f of hourly)delete f.precipitation;}

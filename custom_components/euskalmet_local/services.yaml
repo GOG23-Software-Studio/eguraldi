@@ -1,3 +1,21 @@
+notification_summary:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: euskalmet_local
+    language:
+      default: es
+      selector:
+        select:
+          options: [es, eu]
+    sections:
+      default: [current, today, alerts]
+      selector:
+        select:
+          multiple: true
+          options: [current, today, alerts]
 configure_microclimate:
   fields:
     entry_id:

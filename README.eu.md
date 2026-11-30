@@ -36,6 +36,10 @@ Garapen propioa etxe bakoitzaren beharretan oinarritzen da:
 
 [Jatorrizkoarekiko alderaketa](docs/DIFFERENCES.md) · [HACSen sartzea eta egiaztapenak](docs/HACS_READINESS.md) (gaztelaniaz eta ingelesez).
 
+## Jakinarazpenak panela ireki gabe
+
+Aukerako bi blueprint: **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. Hautatu HAn konfiguratutako Telegram, mugikorreko aplikazioa, HAren jakinarazpenak edo beste bidalketa-ekintza batzuk. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
+
 ## Eguraldiren titularrak
 
 Lerro bakarreko karusela: uneko eguraldia, espero den euria eta haizea, minimoak/maximoak, planak, Mikroklima eta eguneraketak, abisu ofizialekin batera. Gaiak, ordena, abiadura eta luzera ikusizko editorean aukera daitezke. Probabilitateak iturriak argitaratzen dituenean soilik agertzen dira; iraungitako datuak ezkutatzen dira. [Titularren konfigurazioa](docs/HEADLINES.md) (gaztelaniaz).

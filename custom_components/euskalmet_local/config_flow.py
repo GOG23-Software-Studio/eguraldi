@@ -670,7 +670,31 @@ class EuskalmetLocalOptionsFlow(config_entries.OptionsFlow):
                 "station",
                 "microclimate",
                 "laundry",
+                "notifications",
             ],
+        )
+
+    async def async_step_notifications(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self.config_entry.options,
+                    "official_alerts_enabled": user_input["official_alerts_enabled"],
+                },
+            )
+        return self.async_show_form(
+            step_id="notifications",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        "official_alerts_enabled",
+                        default=self.config_entry.options.get(
+                            "official_alerts_enabled", False
+                        ),
+                    ): bool
+                }
+            ),
         )
 
     async def async_step_laundry(self, user_input=None):

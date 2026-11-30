@@ -1,0 +1,393 @@
+"""Messages, restart-safe deduplication and real HA blueprint execution."""
+
+import asyncio
+import inspect
+from copy import deepcopy
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+pytest.importorskip("homeassistant")
+from homeassistant.util import dt as dt_util  # noqa: E402
+
+from custom_components.euskalmet_local import notifications  # noqa: E402
+from custom_components.euskalmet_local.notification_model import (  # noqa: E402
+    candidates,
+    daily_message,
+    warning_message,
+)
+
+NOW = datetime(2026, 11, 30, 9, 0, tzinfo=UTC)
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def warning(**changes):
+    return {
+        "cause": "HEAVY_PRECIPITATIONS",
+        "zone": "BIZKAIA_INTERIOR",
+        "severity": "ORANGE",
+        "starts_at": (NOW - timedelta(hours=1)).isoformat(),
+        "ends_at": (NOW + timedelta(hours=3)).isoformat(),
+        "description": "<b>Comunicado oficial</b>",
+        **changes,
+    }
+
+
+def coordinator(items=None):
+    return SimpleNamespace(
+        api=SimpleNamespace(alert_zone="BIZKAIA_INTERIOR"),
+        alerts_updated=NOW,
+        _failed_endpoints=set(),
+        daily_forecast_updated=NOW,
+        data={
+            "alerts": {"complete": True, "alerts": items or []},
+            "current": {"temperature": {"value": 12, "observed_at": NOW.isoformat()}},
+            "forecast_daily": [
+                {
+                    "date": NOW.date().isoformat(),
+                    "temperatureRange": {"min": 0, "max": 14},
+                }
+            ],
+        },
+    )
+
+
+class MemoryStore:
+    value = None
+
+    async def async_load(self):
+        return deepcopy(self.value)
+
+    async def async_save(self, value):
+        self.value = deepcopy(value)
+
+
+def monitor(monkeypatch, coord, store=None, enabled=True, locality="Ortuella"):
+    store = store or MemoryStore()
+    events = []
+    monkeypatch.setattr(notifications, "Store", lambda *args: store)
+    monkeypatch.setattr(dt_util, "utcnow", lambda: NOW)
+    hass = SimpleNamespace(
+        bus=SimpleNamespace(async_fire=lambda name, data: events.append(data))
+    )
+    entry = SimpleNamespace(
+        entry_id="one",
+        title="Eguraldi",
+        data={"locality": locality},
+        options={"official_alerts_enabled": enabled},
+    )
+    return notifications.OfficialAlertMonitor(hass, entry, coord), events, store
+
+
+def test_warnings_require_fresh_complete_local_explicit_data():
+    source = coordinator(
+        [
+            warning(),
+            warning(severity=None),
+            warning(zone="OTHER"),
+            warning(ends_at=NOW.isoformat()),
+            warning(starts_at=None),
+            warning(starts_at=(NOW + timedelta(days=3)).isoformat()),
+        ]
+    )
+    assert len(candidates(source, "BIZKAIA_INTERIOR", NOW)) == 1
+    message = warning_message(
+        candidates(source, "BIZKAIA_INTERIOR", NOW)[0], "Ortuella"
+    )
+    assert "naranja en vigor" in message["message"]
+    assert "<b>" not in message["message"]
+    assert "Ortuella" in message["title"] and "Vigencia" in message["message"]
+    source.data["alerts"]["complete"] = False
+    assert not candidates(source, "BIZKAIA_INTERIOR", NOW)
+
+
+def test_explicit_phenomenon_level_takes_priority_over_document_maximum():
+    source = coordinator([warning(level="yellow", severity="ORANGE")])
+    assert candidates(source, "BIZKAIA_INTERIOR", NOW)[0]["level"] == "yellow"
+    source.data["alerts"]["complete"] = True
+    source.alerts_updated = NOW - timedelta(minutes=46)
+    assert not candidates(source, "BIZKAIA_INTERIOR", NOW)
+
+
+def test_notification_candidates_accept_the_actual_api_output():
+    from unittest.mock import AsyncMock
+
+    from custom_components.euskalmet_local.api import EuskalmetAPI
+
+    async def scenario():
+        api = EuskalmetAPI(
+            session=None,
+            email="test@example.invalid",
+            private_key="TEST_ONLY",
+            alert_zone="BIZKAIA_INTERIOR",
+        )
+        api._request = AsyncMock(
+            side_effect=[
+                [{"key": "euskalmet/alerts/today"}],
+                {
+                    "severity": "ORANGE",
+                    "zoneId": api.alert_zone,
+                    "for": "2026-11-30T12:00:00+01:00",
+                    "items": [
+                        {
+                            "cause": "PERSISTENT_PRECIPITATIONS",
+                            "descriptionByLang": {
+                                "SPANISH": (
+                                    "Alerta Naranja por precipitaciones persistentes "
+                                    "desde las 09 hasta las 24 hora local. "
+                                    "Lluvia persistente."
+                                ),
+                                "BASQUE": "Abisu laranja euri iraunkorragatik.",
+                            },
+                        }
+                    ],
+                },
+            ]
+        )
+        source = coordinator()
+        source.data["alerts"] = await api.get_alerts()
+        result = candidates(source, api.alert_zone, NOW)
+        assert len(result) == 1 and result[0]["level"] == "orange"
+        assert result[0]["phase"] == "active"
+        assert (
+            "euri iraunkorragatik"
+            in warning_message(result[0], "Ortuella", "eu")["message"]
+        )
+
+    asyncio.run(scenario())
+
+
+def test_monitor_waits_for_ha_start_and_unregisters_callbacks(monkeypatch):
+    async def scenario():
+        item, events, _ = monitor(monkeypatch, coordinator([warning()]))
+        await item.async_initialize()
+        callbacks, removals = {}, []
+        item.hass.is_running = False
+        tasks = []
+        item.hass.async_create_task = lambda coro: tasks.append(
+            asyncio.create_task(coro)
+        )
+        item.entry.async_on_unload = lambda remove: removals.append(remove)
+        item.coordinator.async_add_listener = lambda cb: (
+            callbacks.setdefault("updated", cb) and (lambda: None)
+        )
+        monkeypatch.setattr(
+            notifications,
+            "async_track_time_interval",
+            lambda hass, cb, interval: lambda: None,
+        )
+        monkeypatch.setattr(
+            notifications,
+            "async_at_started",
+            lambda hass, cb: callbacks.setdefault("started", cb) and (lambda: None),
+        )
+        item.async_start()
+        callbacks["updated"]()
+        assert not tasks and not events
+        item.hass.is_running = True
+        callbacks["started"]()
+        await asyncio.gather(*tasks)
+        assert len(events) == 1
+        for remove in removals:
+            remove()
+        callbacks["updated"]()
+        assert item.stopping and len(tasks) == 1
+
+    asyncio.run(scenario())
+
+
+def test_monitor_deduplicates_across_updates_restart_and_severity_flaps(monkeypatch):
+    async def scenario():
+        source = coordinator([warning(severity="YELLOW"), warning(severity="ORANGE")])
+        first, events, store = monitor(monkeypatch, source)
+        await first.async_initialize()
+        await asyncio.gather(first.async_process(), first.async_process())
+        assert len(events) == 1 and events[0]["level"] == "orange"
+        second, restarted, _ = monitor(monkeypatch, source, store)
+        await second.async_initialize()
+        await second.async_process()
+        assert not restarted
+        source.data["alerts"]["alerts"] = [warning(severity="RED")]
+        await second.async_process()
+        assert restarted[-1]["reason"] == "worsened"
+        source.data["alerts"]["alerts"] = [warning(severity="YELLOW")]
+        await second.async_process()
+        source.data["alerts"]["alerts"] = [warning(severity="RED")]
+        await second.async_process()
+        assert len(restarted) == 1
+        assert "gorria" in restarted[0]["messages"]["eu"]["message"]
+        changed, other, _ = monitor(monkeypatch, source, store, locality="Bilbao")
+        await changed.async_initialize()
+        await changed.async_process()
+        assert other[0]["locality"] == "Bilbao"
+
+    asyncio.run(scenario())
+
+
+def test_disabled_stopped_and_failed_persistence_never_emit(monkeypatch):
+    async def scenario():
+        class FailedStore(MemoryStore):
+            async def async_save(self, value):
+                raise OSError("test storage failure")
+
+        for enabled, stopped, store in [
+            (False, False, MemoryStore()),
+            (True, True, MemoryStore()),
+            (True, False, FailedStore()),
+        ]:
+            item, events, _ = monitor(
+                monkeypatch, coordinator([warning()]), store, enabled
+            )
+            await item.async_initialize()
+            item.stopping = stopped
+            await item.async_process()
+            assert not events and not item.seen
+
+    asyncio.run(scenario())
+
+
+def test_announced_warning_emits_separate_start_phase_without_duplicate_new(
+    monkeypatch,
+):
+    async def scenario():
+        start = NOW + timedelta(minutes=5)
+        source = coordinator([warning(starts_at=start.isoformat())])
+        item, events, _ = monitor(monkeypatch, source)
+        await item.async_initialize()
+        await item.async_process()
+        assert events[0]["phase"] == "upcoming" and events[0]["reason"] == "new"
+        monkeypatch.setattr(dt_util, "utcnow", lambda: start + timedelta(seconds=1))
+        await item.async_process()
+        await item.async_process()
+        assert len(events) == 2 and events[1]["reason"] == "started"
+
+    asyncio.run(scenario())
+
+
+def test_summary_never_invents_current_data_probability_or_all_clear():
+    source = coordinator()
+    result = daily_message(
+        source, "Ortuella", ["current", "today", "alerts"], "es", NOW
+    )
+    assert "12 °C" in result["message"] and "mínima 0 °C" in result["message"]
+    assert "No hay avisos" in result["message"]
+    source.alerts_updated = NOW - timedelta(hours=1)
+    source.daily_forecast_updated = NOW - timedelta(hours=7)
+    source.data["current"]["temperature"]["stale"] = True
+    result = daily_message(
+        source, "Ortuella", ["current", "today", "alerts"], "es", NOW
+    )
+    assert "No se pueden comprobar" in result["message"]
+    assert "°C" not in result["message"] and "%" not in result["message"]
+    assert not daily_message(source, "Ortuella", [], "es", NOW)["available"]
+    assert (
+        "Ezin dira"
+        in daily_message(source, "Ortuella", ["alerts"], "eu", NOW)["message"]
+    )
+
+
+def blueprint(name, **inputs):
+    from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
+    from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
+    from homeassistant.util import yaml as yaml_util
+
+    data = yaml_util.load_yaml(
+        str(ROOT / f"blueprints/automation/eguraldi/{name}.yaml")
+    )
+    kwargs = {"expected_domain": "automation"}
+    if "schema" in inspect.signature(Blueprint).parameters:
+        kwargs["schema"] = AUTOMATION_BLUEPRINT_SCHEMA
+    item = Blueprint(data, **kwargs)
+    assert item.validate() is None
+    chosen = BlueprintInputs(
+        item,
+        {
+            "use_blueprint": {
+                "path": "test.yaml",
+                "input": {"locality": "one", **inputs},
+            }
+        },
+    )
+    return chosen.async_substitute()
+
+
+def test_blueprints_execute_real_ha_filters_without_remote_messages(
+    tmp_path, monkeypatch
+):
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import config_validation as cv
+    from homeassistant.helpers.script import Script
+
+    async def scenario():
+        hass = HomeAssistant(str(tmp_path))
+        delivered = []
+        hass.bus.async_listen(
+            "eguraldi_test_delivery", lambda event: delivered.append(event.data)
+        )
+        delivery = [
+            {
+                "event": "eguraldi_test_delivery",
+                "event_data": {"message": "{{ eguraldi_message }}"},
+            }
+        ]
+        source = coordinator([warning()])
+        item, emitted, _ = monitor(monkeypatch, source)
+        await item.async_initialize()
+        await item.async_process()
+        trigger = SimpleNamespace(
+            platform="event", event=SimpleNamespace(data=emitted[0])
+        )
+        for inputs, count in [
+            ({}, 0),
+            ({"enabled": True}, 1),
+            ({"enabled": True, "minimum_level": "red"}, 1),
+            ({"enabled": True, "causes": ["SNOW"]}, 1),
+            ({"enabled": True, "language": "eu"}, 2),
+        ]:
+            config = blueprint("official_alerts", delivery=delivery, **inputs)
+            script = Script(
+                hass, cv.SCRIPT_SCHEMA(config["actions"]), "Test", "automation"
+            )
+            await script.async_run({**config["variables"], "trigger": trigger})
+            await hass.async_block_till_done()
+            assert len(delivered) == count
+        assert "Ortuella" in delivered[0]["message"]
+        assert "Abisu laranja" in delivered[-1]["message"]
+        for timing, reason, phase, count in [
+            ("announced", "started", "active", 2),
+            ("active", "new", "upcoming", 2),
+            ("active", "started", "active", 3),
+            ("announced", "worsened", "active", 4),
+        ]:
+            trigger.event.data.update(reason=reason, phase=phase)
+            config = blueprint(
+                "official_alerts", enabled=True, timing=timing, delivery=delivery
+            )
+            script = Script(
+                hass, cv.SCRIPT_SCHEMA(config["actions"]), "Timing", "automation"
+            )
+            await script.async_run({**config["variables"], "trigger": trigger})
+            await hass.async_block_till_done()
+            assert len(delivered) == count
+        assert blueprint("daily_summary")["triggers"][0]["at"] == "09:15:00"
+        from custom_components.euskalmet_local.const import DOMAIN
+
+        entry = SimpleNamespace(
+            domain=DOMAIN, data={"locality": "Ortuella"}, title="Eguraldi"
+        )
+        hass.config_entries = SimpleNamespace(async_get_entry=lambda value: entry)
+        hass.data[DOMAIN] = {"coordinators": {"one": source}}
+        notifications.async_register_notification_summary(hass)
+        for enabled, count in [(False, 4), (True, 5)]:
+            config = blueprint("daily_summary", enabled=enabled, delivery=delivery)
+            script = Script(
+                hass, cv.SCRIPT_SCHEMA(config["actions"]), "Summary", "automation"
+            )
+            await script.async_run(config["variables"])
+            await hass.async_block_till_done()
+            assert len(delivered) == count
+        assert "Previsión de hoy" in delivered[-1]["message"]
+
+    asyncio.run(scenario())

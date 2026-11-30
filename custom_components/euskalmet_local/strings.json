@@ -403,7 +403,8 @@
           "station": "Cambiar estación",
           "home_assistant": "Usar ubicación de Home Assistant",
           "microclimate": "Your home microclimate",
-          "laundry": "Laundry alerts"
+          "laundry": "Laundry alerts",
+          "notifications": "Notifications"
         }
       },
       "locality": {
@@ -451,6 +452,13 @@
           "laundry_end": "Until",
           "laundry_cooldown_minutes": "Minimum interval between alerts (minutes)"
         }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Optional and off by default. This enables local events for new, escalated or starting official warnings. It does not send messages or choose recipients.\n\n1. Import the [official warnings](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) or [scheduled summary](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) blueprint.\n2. Create an automation, choose its locality, language, filters and delivery actions. Use {{ eguraldi_message }} as the message.\n3. Enable delivery in the automation. For official warnings, also enable this form switch.\n\nScheduled summaries do not require this switch. Set up Telegram, mobile or voice in HA first. Edit schedules or disable delivery in Automations; delivery errors appear in their traces.",
+        "data": {
+          "official_alerts_enabled": "Enable official warning events"
+        }
       }
     },
     "error": {
@@ -492,6 +500,21 @@
         },
         "microclimate_outdoors_confirmed": {
           "name": "I confirm the sensor is outdoors and protected from direct sunlight"
+        }
+      }
+    },
+    "notification_summary": {
+      "name": "Prepare notification summary",
+      "description": "Return a summary without sending messages, using fresh data for the selected locality.",
+      "fields": {
+        "entry_id": {
+          "name": "Locality"
+        },
+        "language": {
+          "name": "Language"
+        },
+        "sections": {
+          "name": "Content"
         }
       }
     }

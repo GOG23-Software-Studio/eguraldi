@@ -7,8 +7,9 @@ from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN
 from .microclimate_options import async_register_microclimate_service
+from .notifications import async_register_notification_summary
 
-VERSION = "0.12.1"
+VERSION = "0.13.0"
 EVENT_LOCATIONS_UPDATED = f"{DOMAIN}_locations_updated"
 
 
@@ -54,6 +55,7 @@ def websocket_locations(hass, connection, msg):
 
 def register_dashboard(hass):
     async_register_microclimate_service(hass)
+    async_register_notification_summary(hass)
     websocket_api.async_register_command(hass, websocket_locations)
     frontend.add_extra_js_url(
         hass, f"/euskalmet_local_static/euskalmet-local-card.js?v={VERSION}"

@@ -403,7 +403,8 @@
           "station": "Estazioa aldatu",
           "home_assistant": "Home Assistant-en kokapena erabili",
           "microclimate": "Zure etxeko mikroklima",
-          "laundry": "Kanpoko arroparen abisuak"
+          "laundry": "Kanpoko arroparen abisuak",
+          "notifications": "Jakinarazpenak"
         }
       },
       "locality": {
@@ -451,6 +452,13 @@
           "laundry_end": "Amaiera",
           "laundry_cooldown_minutes": "Abisuen arteko gutxieneko tartea (minutuak)"
         }
+      },
+      "notifications": {
+        "title": "Jakinarazpenak",
+        "description": "Aukerakoa, lehenespenez desaktibatuta. Etengailuak tokiko gertaerak gaitzen ditu abisu berrietarako, maila igotzen denean edo indarrean sartzean. Ez du mezurik bidaltzen edo hartzailerik hautatzen.\n\n1. Inportatu [abisu ofizialen](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) edo [laburpen programatuaren](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) blueprinta.\n2. Sortu automatizazioa eta aukeratu herria, hizkuntza, iragazkiak eta bidalketa-ekintzak. Erabili {{ eguraldi_message }} mezuan.\n3. Aktibatu bidalketa automatizazioan. Abisu ofizialetarako, aktibatu inprimaki honetako etengailua ere.\n\nLaburpen programatuak ez du etengailu hau behar. Telegram, mugikorra edo ahotsa aldez aurretik konfiguratu behar dira HAn. Ordutegia edo bidalketa Automatizazioak atalean alda daitezke.",
+        "data": {
+          "official_alerts_enabled": "Abisu ofizialen gertaerak aktibatu"
+        }
       }
     },
     "error": {
@@ -492,6 +500,21 @@
         },
         "microclimate_outdoors_confirmed": {
           "name": "Kanpoan neurtzen duela eta eguzki zuzenetik babestuta dagoela berresten dut"
+        }
+      }
+    },
+    "notification_summary": {
+      "name": "Jakinarazpenaren laburpena prestatu",
+      "description": "Laburpena itzultzen du mezurik bidali gabe. Hautatutako herriko datu eguneratuak soilik erabiltzen ditu.",
+      "fields": {
+        "entry_id": {
+          "name": "Herria"
+        },
+        "language": {
+          "name": "Hizkuntza"
+        },
+        "sections": {
+          "name": "Edukia"
         }
       }
     }
