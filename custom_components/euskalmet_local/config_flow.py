@@ -585,9 +585,9 @@ class EuskalmetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             place = self._place
             await self.async_set_unique_id(f"locality_{place['id']}")
             self._abort_if_unique_id_configured()
-            return self.async_create_entry(
-                title=f"Eguraldi · {place['name']}",
-                data={
+            self._pending_locality_entry = {
+                "title": f"Eguraldi · {place['name']}",
+                "data": {
                     **self._credentials,
                     **station,
                     **self._forecast_location,
@@ -602,7 +602,8 @@ class EuskalmetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     if station_id == self._ranked[0]["station_id"]
                     else "manual",
                 },
-            )
+            }
+            return await self.async_step_notification_setup()
         station = self._selected_station
         return self.async_show_form(
             step_id="recommendation",
@@ -650,6 +651,23 @@ class EuskalmetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             ),
         )
 
+    async def async_step_notification_setup(self, user_input=None):
+        if user_input is not None:
+            pending = self._pending_locality_entry
+            return self.async_create_entry(
+                title=pending["title"],
+                data={
+                    **pending["data"],
+                    "notification_setup_pending": user_input["show_notification_setup"],
+                },
+            )
+        return self.async_show_form(
+            step_id="notification_setup",
+            data_schema=vol.Schema(
+                {vol.Required("show_notification_setup", default=True): bool}
+            ),
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
@@ -687,6 +705,7 @@ class EuskalmetLocalOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="notifications",
             description_placeholders={
+                "blueprints_url": "/config/blueprint/dashboard",
                 **{
                     f"{name}_url": (
                         "https://my.home-assistant.io/redirect/blueprint_import/"

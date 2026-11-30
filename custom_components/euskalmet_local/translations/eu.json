@@ -63,6 +63,13 @@
         "data": {
           "location_source": "Kokapena"
         }
+      },
+      "notification_setup": {
+        "title": "Jakinarazpenak konfiguratu",
+        "description": "Amaitzean, Eguraldik **Abisu ofizialak** eta **Laburpen programatua** blueprintak gehituko ditu **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean. Dagoeneko inportatu badituzu, kopia horiek mantenduko ditu.\n\nAukerakoak dira: ez da automatizaziorik sortzen edo bidalketarik aktibatzen. Telegram, mugikorra edo beste hartzaile batzuk gero konfigura ditzakezu. Aukera hau markatuz gero, amaieran gida bat agertuko da HAren jakinarazpenetan.",
+        "data": {
+          "show_notification_setup": "Erakutsi jakinarazpenak konfiguratzeko gida amaitzean"
+        }
       }
     },
     "error": {
@@ -455,7 +462,7 @@
       },
       "notifications": {
         "title": "Jakinarazpenak",
-        "description": "Aukerakoa, lehenespenez desaktibatuta. Etengailuak tokiko gertaerak gaitzen ditu abisu berrietarako, maila igotzen denean edo indarrean sartzean. Ez du mezurik bidaltzen edo hartzailerik hautatzen.\n\n1. Inportatu [abisu ofizialen]({official_alerts_url}) edo [laburpen programatuaren]({daily_summary_url}) blueprinta.\n2. Sortu automatizazioa eta aukeratu herria, hizkuntza, iragazkiak eta bidalketa-ekintzak. Erabili {message_example} mezuan.\n3. Aktibatu bidalketa automatizazioan. Abisu ofizialetarako, aktibatu inprimaki honetako etengailua ere.\n\nLaburpen programatuak ez du etengailu hau behar. Telegram, mugikorra edo ahotsa aldez aurretik konfiguratu behar dira HAn. Ordutegia edo bidalketa Automatizazioak atalean alda daitezke.",
+        "description": "**Abisu ofizialak** eta **Laburpen programatua** blueprintak automatikoki gehitzen dira. [Ireki Planoak]({blueprints_url}) automatizazioak sortzeko.\n\n1. Ireki nahi duzun blueprinta eta aukeratu herria, hizkuntza eta aukerak.\n2. Gehitu bidalketa-ekintzak eta hartzaileak. Erabili {message_example} mezuan.\n3. Aktibatu bidalketa, gorde eta gaitu automatizazioa. Abisu ofizialetarako, aktibatu ondoren inprimaki honetako etengailua. Laburpenak ez du behar.\n\nTelegram HTML formatuak Telegramen bidalketa-ekintzan HTML hautatzea ere behar du. Telegram, mugikorra edo ahotsa aurrez konfiguratu behar dira HAn.\n\nBlueprintak falta badira, [abisu ofizialak]({official_alerts_url}) edo [laburpen programatua]({daily_summary_url}) eskuz inporta ditzakezu. Lehendik dauden automatizazioak ez dira aldatzen.",
         "data": {
           "official_alerts_enabled": "Abisu ofizialen gertaerak aktibatu"
         }

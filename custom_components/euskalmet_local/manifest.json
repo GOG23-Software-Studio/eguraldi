@@ -9,8 +9,10 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "automation",
     "frontend",
-    "http"
+    "http",
+    "persistent_notification"
   ],
   "documentation": "https://github.com/GOG23-Software-Studio/eguraldi",
   "integration_type": "service",
@@ -20,5 +22,5 @@
     "custom_components.euskalmet_local"
   ],
   "requirements": [],
-  "version": "0.13.2"
+  "version": "0.14.0"
 }

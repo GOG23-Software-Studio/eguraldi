@@ -38,6 +38,9 @@ def test_public_package(tmp_path):
             "frontend/eguraldi-microclimate-card.js",
             "microclimate.py",
             "microclimate_model.py",
+            "blueprint_setup.py",
+            "blueprints/official_alerts.yaml",
+            "blueprints/daily_summary.yaml",
         ):
             assert "custom_components/euskalmet_local/" + name in names
         for obsolete in ("weather-radar-card-euskalmet.js", "README.md"):

@@ -51,11 +51,11 @@ Su desarrollo propio se centra en conectar esa información con cada hogar:
 
 Dos blueprints opcionales: **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Elige acciones de Telegram, aplicación móvil, notificación de HA o cualquier destino que tengas configurado. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
 
-**Los blueprints no se añaden automáticamente al instalar Eguraldi desde HACS / Marketplace.** Se importan una vez y después se crea una automatización para cada envío que quieras. Instalar la integración, importar el blueprint y activar la automatización son pasos distintos; no se envía nada por instalar Eguraldi.
+**Desde Eguraldi 0.14.0, los dos blueprints se añaden automáticamente a HA al configurar la integración**, también al actualizar una instalación anterior. Están incluidos en el paquete: no necesitas importarlos desde GitHub. Si ya los habías importado, se reutilizan esas copias sin sobrescribirlas. Todavía debes crear y activar una automatización para cada envío; instalar Eguraldi no envía mensajes.
 
 1. Configura primero el destino en HA: Telegram, la aplicación móvil u otro servicio de notificaciones.
-2. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones**. Desde allí importa **Avisos oficiales**, **Resumen programado** o ambos. También puedes usar los enlaces directos de abajo.
-3. En **Ajustes → Automatizaciones y escenas → Planos**, abre el blueprint importado y crea una automatización. Elige localidad, idioma y sus opciones.
+2. Al finalizar la configuración de Eguraldi, puedes elegir **Mostrar la guía para configurar notificaciones al finalizar**. Aparecerá una notificación dentro de HA con los siguientes pasos. También puedes volver a **Eguraldi → Configurar → Notificaciones → Abrir Planos** en cualquier momento.
+3. En **Ajustes → Automatizaciones y escenas → Planos**, abre **Eguraldi · Avisos oficiales** o **Eguraldi · Resumen programado** y crea una automatización. Elige localidad, idioma y sus opciones.
 4. En **Acciones de envío**, añade tu servicio y destinatario. Para Telegram, selecciona el chat o su entidad de notificación y, si usas un grupo con temas, el **ID del hilo del mensaje**. Usa `{{ eguraldi_message }}` como mensaje y, si se admite, `{{ eguraldi_title }}` como título.
 5. Activa **Activar envío**, guarda y comprueba que la automatización esté habilitada. **Solo para avisos oficiales**, activa después **Activar eventos de avisos oficiales** en la configuración de Eguraldi.
 
@@ -66,7 +66,7 @@ Dos blueprints opcionales: **avisos oficiales por zona**, filtrados por nivel y 
 
 En el resumen, **Telegram HTML con negritas** requiere seleccionar también **HTML** en el modo de análisis de la acción de Telegram. Para **Visual con iconos** o los avisos oficiales usa **Texto sin formato**; para voz elige **Texto sencillo sin iconos** en el resumen. Las credenciales de Telegram se configuran en su propia integración de HA, no en Eguraldi.
 
-Las actualizaciones de HACS **no actualizan los blueprints ya importados**. Cuando se anuncie un cambio del blueprint, usa su menú en **Planos → Volver a importar el plano** y revisa las opciones de tus automatizaciones. [Guía completa, comprobación y límites](docs/NOTIFICATIONS.md).
+Los enlaces de importación de la tabla son una alternativa si falta algún blueprint o utilizas una versión anterior. Las actualizaciones de HACS **no sobrescriben los blueprints existentes**. Cuando se anuncie un cambio del blueprint, usa su menú en **Planos → Volver a importar el plano** y revisa las opciones de tus automatizaciones. [Guía completa, comprobación y límites](docs/NOTIFICATIONS.md).
 
 ## Titulares de Eguraldi
 
@@ -169,7 +169,7 @@ El gráfico compara tu sensor, la estación y el ajuste local en los dos días r
 5. Deja seleccionada **Ubicación de Home Assistant**, o elige **Otra localidad**. Revisa el municipio y la estación antes de guardar.
 
 6. Añade una tarjeta **Eguraldi** a tu panel. Elige la vista y la ubicación en el editor visual.
-7. **Opcional: notificaciones y resumen diario.** Abre **Configurar → Notificaciones** en Eguraldi e importa los blueprints que quieras; después crea y activa sus automatizaciones. [Pasos y enlaces de importación](#notificaciones-sin-abrir-el-panel). No se añaden ni se activan automáticamente.
+7. **Opcional: notificaciones y resumen diario.** Los blueprints ya aparecen en **Planos**. El asistente ofrece mostrar una guía al terminar; también puedes abrir **Eguraldi → Configurar → Notificaciones**. Crea y activa solo las automatizaciones que quieras. [Pasos de configuración](#notificaciones-sin-abrir-el-panel). Los envíos no se activan automáticamente.
 
 Necesitas **Home Assistant 2026.8 o posterior**, Internet y una cuenta gratuita de Open Data Euskadi. Si no llega el correo de activación, revisa spam o prueba **Iniciar sesión con Google**. El asistente incluye el enlace para descargar tus claves.
 

@@ -32,7 +32,7 @@ jobs:
           python-version: '3.14'
       - run: pip install homeassistant==${{ matrix.homeassistant }} pytest
       - run: python -c "import custom_components.euskalmet_local; import custom_components.euskalmet_local.config_flow; import custom_components.euskalmet_local.sensor; import custom_components.euskalmet_local.weather"
-      - run: python -m pytest tests/test_ha_smoke.py tests/test_notifications.py
+      - run: python -m pytest tests/test_ha_smoke.py tests/test_notifications.py tests/test_blueprint_setup.py
   validate:
     runs-on: ubuntu-latest
     steps:

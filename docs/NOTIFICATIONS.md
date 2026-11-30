@@ -2,18 +2,20 @@
 
 Desde Eguraldi 0.13.0 puedes recibir información aunque el panel de HA no esté abierto. Home Assistant debe seguir encendido y conectado. Hay dos blueprints independientes, desactivados por defecto y sin destinatarios preseleccionados.
 
-**No se añaden automáticamente al instalar Eguraldi desde HACS / Marketplace.** Importar un blueprint guarda una plantilla en **Planos**; todavía debes crear y habilitar una automatización con su localidad, opciones y acciones de envío. Puedes usar uno, ambos o ninguno.
+**Desde 0.14.0, ambos blueprints se añaden automáticamente cuando HA configura Eguraldi**, también tras actualizar una instalación anterior. Se incluyen dentro de la integración, sin descargar archivos de GitHub durante ese proceso. Una plantilla en **Planos** no es todavía una automatización activa: debes crearla y habilitarla con su localidad, opciones y acciones de envío. Puedes usar uno, ambos o ninguno.
+
+Si ya existe una copia importada con la misma URL de origen, se conserva y reutiliza, aunque hayas cambiado su nombre o contenido. No se sobrescriben archivos existentes ni automatizaciones. Una ruta ocupada por otro archivo se conserva y se usa un nombre alternativo. No se borran los blueprints al eliminar la integración, ya que pueden estar referenciados por tus automatizaciones.
 
 ## Configuración desde Home Assistant
 
-1. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones**.
-2. Usa el enlace para importar el blueprint que quieras: [Importar Avisos oficiales](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) o [Importar Resumen programado](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml). Si My Home Assistant no encuentra tu instancia, importa la URL del [archivo de avisos](../blueprints/automation/eguraldi/official_alerts.yaml) o del [archivo de resumen](../blueprints/automation/eguraldi/daily_summary.yaml) desde **Ajustes → Automatizaciones y escenas → Planos → Importar plano**.
+1. Al finalizar la configuración inicial, Eguraldi ofrece **Mostrar la guía para configurar notificaciones al finalizar**. La guía aparece como notificación dentro de HA, sin envíos externos. Si se añaden los blueprints al actualizar una instalación anterior, también se ofrece la guía una vez. Puedes descartarla.
+2. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones → Abrir Planos**, o ve directamente a **Ajustes → Automatizaciones y escenas → Planos**. Ya encontrarás **Eguraldi · Avisos oficiales** y **Eguraldi · Resumen programado**.
 3. Crea una automatización, selecciona tu localidad de Eguraldi, el idioma del mensaje (castellano o euskera) y las opciones.
 4. En **Acciones de envío**, añade la acción de notificación que ya utilices en HA: Telegram, aplicación móvil, notificación persistente, voz u otro destino. Puedes añadir varias acciones.
 5. En el campo de mensaje utiliza `{{ eguraldi_message }}`. Si el destino admite título, utiliza `{{ eguraldi_title }}`. El destinatario y cualquier formato especial del servicio se configuran en esa misma acción. En Telegram puedes seleccionar el chat mediante su entidad de notificación o identificador; para un tema de un supergrupo añade además su **ID del hilo del mensaje** (`message_thread_id`).
 6. Activa **Activar envío** en el blueprint, guarda y habilita la automatización. **Para avisos oficiales, activa después el interruptor de avisos en la configuración de Eguraldi**. El resumen programado no necesita ese interruptor.
 
-Los blueprints se importan por separado; instalar o actualizar Eguraldi desde HACS no crea automatizaciones ni reemplaza las existentes. Los enlaces de importación requieren acceso al repositorio público desde HA. No se modifica ningún resumen diario que ya tengas.
+Instalar o actualizar Eguraldi desde HACS no crea automatizaciones ni reemplaza las existentes. No se modifica ningún resumen diario que ya tengas. En versiones anteriores a 0.14.0, o si falla la instalación de los archivos, puedes importar [Avisos oficiales](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) o [Resumen programado](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) manualmente. Esos enlaces sí requieren acceso a GitHub desde HA; también puedes pegar la URL del archivo en **Planos → Importar plano**.
 
 ## Avisos oficiales de tu zona
 

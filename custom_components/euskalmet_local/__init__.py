@@ -15,6 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .api import EuskalmetAPI, EuskalmetAPIError
+from .blueprint_setup import async_prepare_notification_setup
 from .const import DOMAIN
 from .coordinator import EuskalmetCoordinator
 from .dashboard import EVENT_LOCATIONS_UPDATED, register_dashboard
@@ -80,6 +81,7 @@ async def async_setup_entry(
     """Configurar Euskalmet desde una entrada de configuración."""
 
     await _async_register_frontend(hass)
+    await async_prepare_notification_setup(hass, entry)
     if entry.data.get("location_source") == "home_assistant" and (
         entry.data.get("latitude"),
         entry.data.get("longitude"),

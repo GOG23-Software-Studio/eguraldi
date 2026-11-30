@@ -66,7 +66,12 @@ def test_real_ha_forms_and_locality_entry(tmp_path, monkeypatch):
         monkeypatch.setattr(flow, "async_set_unique_id", unique_id)
         monkeypatch.setattr(flow, "_abort_if_unique_id_configured", lambda: None)
         monkeypatch.setattr(flow, "async_create_entry", lambda **kwargs: kwargs)
-        entry = await flow.async_step_recommendation({"station_id": "C061"})
+        offered = await flow.async_step_recommendation({"station_id": "C061"})
+        assert offered["step_id"] == "notification_setup"
+        entry = await flow.async_step_notification_setup(
+            {"show_notification_setup": True}
+        )
+        assert entry["data"]["notification_setup_pending"] is True
         assert entry["data"]["locality"] == "Ortuella"
         assert entry["data"]["location"] == "ORTUELLA"
         assert entry["data"]["station_id"] == "C061"
@@ -512,6 +517,7 @@ def test_only_ha_bound_entries_follow_core_location_changes(monkeypatch, source)
             ),
         )
         monkeypatch.setattr(integration, "_async_register_frontend", noop)
+        monkeypatch.setattr(integration, "async_prepare_notification_setup", noop)
         monkeypatch.setattr(integration, "EuskalmetCoordinator", Coordinator)
         monkeypatch.setattr(
             integration.dr,
