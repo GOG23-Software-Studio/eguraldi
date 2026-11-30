@@ -330,6 +330,13 @@ def test_notification_options_default_off_and_preserve_existing_settings(monkeyp
         entry.options = {"microclimate_enabled": True, "laundry_enabled": False}
         form = await flow.async_step_notifications()
         assert form["data_schema"]({}) == {"official_alerts_enabled": False}
+        assert form["description_placeholders"]["official_alerts_url"].startswith(
+            "https://my.home-assistant.io/redirect/blueprint_import/"
+        )
+        assert (
+            form["description_placeholders"]["message_example"]
+            == "{{ eguraldi_message }}"
+        )
         result = await flow.async_step_notifications({"official_alerts_enabled": True})
         assert result["data"] == {
             "microclimate_enabled": True,

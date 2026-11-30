@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 import voluptuous as vol
@@ -685,6 +686,22 @@ class EuskalmetLocalOptionsFlow(config_entries.OptionsFlow):
             )
         return self.async_show_form(
             step_id="notifications",
+            description_placeholders={
+                **{
+                    f"{name}_url": (
+                        "https://my.home-assistant.io/redirect/blueprint_import/"
+                        "?blueprint_url="
+                        + quote(
+                            "https://github.com/GOG23-Software-Studio/eguraldi/"
+                            "blob/main/blueprints/automation/eguraldi/"
+                            f"{name}.yaml",
+                            safe="",
+                        )
+                    )
+                    for name in ("official_alerts", "daily_summary")
+                },
+                "message_example": "{{ eguraldi_message }}",
+            },
             data_schema=vol.Schema(
                 {
                     vol.Required(
