@@ -7,8 +7,7 @@ blueprint:
     Avisos de lluvia o viento para la ropa que has marcado fuera. Requiere Eguraldi
     0.16.0. Configura Notificaciones → Ropa tendida, elige el destino Blueprint y
     tus umbrales. Después crea esta automatización, activa el envío y marca Tengo
-    ropa tendida cuando tiendas. Usa {{ eguraldi_message }} en tus acciones de
-    Telegram, móvil, voz u otros destinos. Para Telegram elige Texto sin formato.
+    ropa tendida cuando tiendas. Selecciona aquí tus canales y destinatarios.
     El registro evita repeticiones, pero no confirma entrega ni reintenta fallos.
   domain: automation
   homeassistant:

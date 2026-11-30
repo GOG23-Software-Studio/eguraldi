@@ -6,9 +6,7 @@ blueprint:
     para habilitar esta notificación. Otras acciones están en Opciones avanzadas.
     Avisos de Euskalmet para una localidad de Eguraldi, sin abrir el panel.
     Requiere Eguraldi 0.16.0 y activar los eventos desde Configurar → Notificaciones.
-    El envío está desactivado por defecto. Elige tus acciones de Telegram, móvil,
-    notificación persistente o voz y usa {{ eguraldi_message }} en su mensaje.
-    {{ eguraldi_title }} contiene el título. No se elige destinatario automáticamente.
+    El envío está desactivado por defecto, sin destinatario automático.
     Los avisos son regionales para la zona de la localidad, no mediciones en casa.
   domain: automation
   homeassistant:
