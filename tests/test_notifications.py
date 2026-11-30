@@ -430,7 +430,8 @@ def test_visual_html_and_plain_summary_share_fresh_measurements_and_escape_text(
         assert "Humedad: 101,2 %" in result["message"]
         assert "Viento: 6,7 km/h" in result["message"]
         assert "Lunes 30 de noviembre" in result["message"]
-        assert "Hoy: soleado" in result["message"]
+        assert "Soleado" in result["message"]
+        assert "Hoy:" not in result["message"]
         assert "estación" not in result["message"]
         if format == "telegram_html":
             assert "<b>12,4 °C</b>" in result["message"]

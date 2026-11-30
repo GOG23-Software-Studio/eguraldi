@@ -224,7 +224,7 @@ def daily_message(coordinator, locality, sections, language, now, format="visual
                 )
                 if label:
                     sky = icon(symbols.get(condition, "🌦")) + text(
-                        f"Gaur: {label}" if eu else f"Hoy: {label.lower()}"
+                        label[:1].upper() + label[1:]
                     )
             limits = day.get("temperatureRange") or {}
             low, high = number(limits.get("min")), number(limits.get("max"))

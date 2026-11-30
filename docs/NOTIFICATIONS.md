@@ -37,7 +37,7 @@ No se inventan probabilidades de lluvia ni se usa la temperatura de la estación
 
 La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message` y `available`; por sí sola no envía nada.
 
-Desde 0.13.1 el blueprint ofrece tres formatos: **Visual con iconos**, **Telegram HTML con negritas** y **Texto sencillo sin iconos**. En Telegram, elige también el modo de análisis **HTML** en la acción de envío si usas el formato Telegram HTML; para los otros formatos utiliza texto sin formato. No envíes HTML a un destino de voz. Fechas en castellano o euskera y valores con coma decimal; temperaturas y viento con un decimal. La previsión del cielo se identifica como «Hoy» para distinguirla de las mediciones actuales.
+Desde 0.13.1 el blueprint ofrece tres formatos: **Visual con iconos**, **Telegram HTML con negritas** y **Texto sencillo sin iconos**. En Telegram, elige también el modo de análisis **HTML** en la acción de envío si usas el formato Telegram HTML; para los otros formatos utiliza texto sin formato. No envíes HTML a un destino de voz. Fechas en castellano o euskera y valores con coma decimal; temperaturas y viento con un decimal. La línea del cielo corresponde a la previsión de hoy y muestra directamente su descripción, por ejemplo «☀️ Soleado».
 
 Para actualizar un blueprint ya importado, abre **Ajustes → Automatizaciones y escenas → Planos → menú del blueprint → Reimportar**. Las automatizaciones existentes conservan su horario, localidad y acciones; el formato inicial es visual. Cambia el formato y el modo de análisis de tu destino cuando quieras activar negritas.
 

@@ -9,7 +9,7 @@ from .const import DOMAIN
 from .microclimate_options import async_register_microclimate_service
 from .notifications import async_register_notification_summary
 
-VERSION = "0.13.1"
+VERSION = "0.13.2"
 EVENT_LOCATIONS_UPDATED = f"{DOMAIN}_locations_updated"
 
 
