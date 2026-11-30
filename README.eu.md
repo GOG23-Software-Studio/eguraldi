@@ -38,7 +38,7 @@ Garapen propioa etxe bakoitzaren beharretan oinarritzen da:
 
 ## Jakinarazpenak panela ireki gabe
 
-Aukerako hiru blueprint: **arropa esekia**, euriarekin eta haizearekin, **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. Hautatu HAn konfiguratutako Telegram, mugikorreko aplikazioa, HAren jakinarazpenak edo beste bidalketa-ekintza batzuk. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
+Aukerako hiru blueprint: **arropa esekia**, euriarekin eta haizearekin, **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. **0.16.0** bertsiotik, hautatu zuzenean kanalak eta hartzaileak: Telegram (bot-a, txata eta aukerako gaia), mugikorra, HA, Alexa edo beste jakinarazpen-entitate batzuk. Telegramen formatua automatikoa da; eskuzko ekintzak aukera aurreratuetan daude. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
 
 **Eguraldi 0.14.0 bertsiotik aurrera, blueprintak automatikoki gehitzen dira HAn integrazioa konfiguratzean**, baita aurreko instalazio bat eguneratzean ere. Arropa esekiarena 0.15.0 bertsiotik gehitzen da. Paketean sartuta daude: ez dituzu GitHubetik inportatu behar. Lehendik inportatuta badaude, kopia horiek erabiltzen dira, gainidatzi gabe. Bidalketa bakoitzerako automatizazio bat sortu eta aktibatu behar duzu oraindik; Eguraldi instalatze hutsak ez du mezurik bidaltzen.
 

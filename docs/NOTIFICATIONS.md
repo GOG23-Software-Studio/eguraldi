@@ -11,13 +11,13 @@ Si ya existe una copia importada con la misma URL de origen, se conserva y reuti
 1. Al finalizar la configuración inicial, Eguraldi ofrece **Mostrar la guía para configurar notificaciones al finalizar**. La guía aparece como notificación dentro de HA, sin envíos externos. Si se añaden los blueprints al actualizar una instalación anterior, también se ofrece la guía una vez. Puedes descartarla.
 2. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones**. El menú reúne **Avisos oficiales y resumen diario** y **Ropa tendida · lluvia y viento**. Para los blueprints abre **Ajustes → Automatizaciones y escenas → Planos**, donde aparecen las tres plantillas.
 3. Crea una automatización, selecciona tu localidad de Eguraldi, el idioma del mensaje (castellano o euskera) y las opciones.
-4. En **Acciones de envío**, añade la acción de notificación que ya utilices en HA: Telegram, aplicación móvil, notificación persistente, voz u otro destino. Puedes añadir varias acciones.
-5. En el campo de mensaje utiliza `{{ eguraldi_message }}`. Si el destino admite título, utiliza `{{ eguraldi_title }}`. El destinatario y cualquier formato especial del servicio se configuran en esa misma acción. En Telegram puedes seleccionar el chat mediante su entidad de notificación o identificador; para un tema de un supergrupo añade además su **ID del hilo del mensaje** (`message_thread_id`).
+4. Activa los canales que quieras: **Telegram**, **Notificaciones de Home Assistant**, **Móvil**, **Alexa** u **Otros canales**. Selecciona sus destinatarios en el propio formulario. Todos empiezan desactivados.
+5. En Telegram basta con seleccionar **Bot y chat**. Si utilizas un tema de grupo, escribe su número en **Tema del grupo**; vacío envía al chat general. El formato y las negritas del resumen se preparan automáticamente, sin variables ni acciones manuales. Las integraciones de destino deben estar configuradas previamente en HA. Móvil utiliza entidades `notify` de la aplicación Companion y Alexa las de Alexa Devices; servicios antiguos y otros casos están disponibles en **Opciones avanzadas → Otras acciones**.
 6. Activa **Activar envío** en el blueprint, guarda y habilita la automatización. **Para avisos oficiales, activa después el interruptor de eventos en Notificaciones → Avisos oficiales y resumen diario**. El resumen programado no necesita ese interruptor. Para ropa tendida, sigue los pasos específicos de abajo.
 
 ## Ropa tendida
 
-En **Notificaciones → Ropa tendida**, elige **Blueprint · elegir acciones de envío** como destino y configura lluvia, viento, antelación, horario e intervalo. Crea y habilita primero la automatización del blueprint **Ropa tendida** con tus acciones de Telegram, móvil o voz; después activa el seguimiento cuando tiendas mediante **Tengo ropa tendida**. No necesita activar los eventos de avisos oficiales. [Guía completa y límites](LAUNDRY_ALERTS.md#blueprint-y-destinos-configurables-desde-notificaciones).
+En **Notificaciones → Ropa tendida**, elige **Blueprint · elegir acciones de envío** como destino y configura lluvia, viento, antelación, horario e intervalo. Crea y habilita primero la automatización del blueprint **Ropa tendida** con los canales y destinatarios que elijas; después activa el seguimiento cuando tiendas mediante **Tengo ropa tendida**. No necesita activar los eventos de avisos oficiales. [Guía completa y límites](LAUNDRY_ALERTS.md#blueprint-y-destinos-configurables-desde-notificaciones).
 
 Los destinos directos de versiones anteriores se conservan y siguen disponibles. El modo blueprint emite un evento para una sesión válida; la tarjeta no confirma la entrega al destinatario. Consulta las trazas de la automatización. No hay envíos por configurar o instalar esta función.
 
@@ -45,15 +45,15 @@ Elige hora, días y contenido. La hora inicial es **09:15**, pero el envío est�
 
 No se inventan probabilidades de lluvia ni se usa la temperatura de la estación como si fuera una medición de tu casa. Las secciones sin datos se omiten, salvo la indicación de avisos no comprobables. Si no hay contenido, no se ejecuta el envío. Si HA estaba apagado a la hora programada, no se recupera ese envío.
 
-La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message` y `available`; por sí sola no envía nada.
+La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message`, `telegram_message` y `available`; por sí sola no envía nada.
 
-Desde 0.13.1 el blueprint ofrece tres formatos: **Visual con iconos**, **Telegram HTML con negritas** y **Texto sencillo sin iconos**. En Telegram, elige también el modo de análisis **HTML** en la acción de envío si usas el formato Telegram HTML; para los otros formatos utiliza texto sin formato. No envíes HTML a un destino de voz. Fechas en castellano o euskera y valores con coma decimal; temperaturas y viento con un decimal. La línea del cielo corresponde a la previsión de hoy y muestra directamente su descripción, por ejemplo «☀️ Soleado».
+Desde **0.16.0**, Telegram prepara automáticamente HTML con negritas; Alexa recibe texto sin iconos. El selector de formato se aplica al resto de canales y a las acciones avanzadas. Fechas en castellano o euskera y valores con coma decimal; temperaturas y viento con un decimal. La línea del cielo muestra directamente su descripción, por ejemplo «☀️ Soleado».
 
-Para actualizar un blueprint ya importado, abre **Ajustes → Automatizaciones y escenas → Planos → menú del blueprint → Reimportar**. Las automatizaciones existentes conservan su horario, localidad y acciones; el formato inicial es visual. Cambia el formato y el modo de análisis de tu destino cuando quieras activar negritas.
+Para actualizar un blueprint ya importado, abre **Ajustes → Automatizaciones y escenas → Planos → menú del blueprint → Volver a importar el plano**. Se conservan horario, localidad y acciones anteriores. Los canales nuevos empiezan desactivados: al activar Telegram directo, **elimina la antigua acción de Telegram en Opciones avanzadas** si envía al mismo chat, para evitar dos mensajes. No se modifican automáticamente tus automatizaciones.
 
 El resumen muestra nivel, fenómeno y periodo de cada aviso, sin repetir el comunicado completo. Se limita a 3500 caracteres para facilitar el envío; si hay demasiados avisos, indica que se ha recortado y remite a Euskalmet. Los avisos individuales sí incluyen el texto oficial, limitado a 2500 caracteres de detalle.
 
-## Ejemplo de una acción de envío
+## Acciones avanzadas (opcional)
 
 Para comprobar el formato dentro de HA, puedes elegir **Notificaciones persistentes: Crear** e introducir las dos variables de mensaje y título. Para Telegram o el móvil, selecciona la acción correspondiente de tu instalación y su destinatario. Eguraldi no solicita tokens de Telegram ni guarda credenciales de esos servicios.
 

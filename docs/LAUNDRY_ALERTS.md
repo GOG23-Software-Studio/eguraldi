@@ -19,7 +19,7 @@ Desde 0.15.0, **Ropa tendida** comparte el apartado **Notificaciones** con los a
 
 Para elegir acciones de Telegram, móvil, voz o varios destinos:
 
-1. En **Planos**, abre **Eguraldi · Ropa tendida / Arropa esekia** y crea una automatización. Elige la localidad, idioma y acciones de envío. Usa `{{ eguraldi_message }}` como mensaje y `{{ eguraldi_title }}` como título si se admite. En Telegram selecciona **Texto sin formato**, el chat y, cuando corresponda, el ID del tema del grupo.
+1. En **Planos**, abre **Eguraldi · Ropa tendida / Arropa esekia** y crea una automatización. Elige localidad e idioma, activa tus canales y selecciona sus destinatarios. Desde 0.16.0 Telegram tiene selectores de bot/chat y tema opcional: el mensaje se prepara automáticamente. HA, móvil, Alexa y otros canales están en secciones desplegables. Las acciones manuales anteriores se conservan en Opciones avanzadas; elimínalas si activas un canal directo al mismo destino para evitar duplicados.
 2. Activa **Activar envío**, guarda y habilita la automatización.
 3. En **Eguraldi → Configurar → Notificaciones → Ropa tendida**, selecciona **Blueprint · elegir acciones de envío** como destino. Ajusta lluvia, viento, antelación, horario e intervalo mínimo; activa los avisos y guarda.
 4. Al tender, marca **Tengo ropa tendida**. Al recoger, marca **Ya he recogido la ropa**. Los umbrales y el seguimiento se gestionan en Eguraldi; las acciones de entrega, en la automatización.

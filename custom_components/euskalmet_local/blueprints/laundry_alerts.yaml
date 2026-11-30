@@ -1,8 +1,11 @@
 blueprint:
   name: Eguraldi · Ropa tendida / Arropa esekia
   description: >-
+    Elige qué recibir y activa los canales de destino. Telegram prepara el mensaje
+    automáticamente: solo selecciona bot, chat y tema opcional. Activa Activar envío
+    para habilitar esta notificación. Otras acciones están en Opciones avanzadas.
     Avisos de lluvia o viento para la ropa que has marcado fuera. Requiere Eguraldi
-    0.15.0. Configura Notificaciones → Ropa tendida, elige el destino Blueprint y
+    0.16.0. Configura Notificaciones → Ropa tendida, elige el destino Blueprint y
     tus umbrales. Después crea esta automatización, activa el envío y marca Tengo
     ropa tendida cuando tiendas. Usa {{ eguraldi_message }} en tus acciones de
     Telegram, móvil, voz u otros destinos. Para Telegram elige Texto sin formato.
@@ -28,13 +31,123 @@ blueprint:
       selector:
         select:
           options: [es, eu]
-    delivery:
-      name: Acciones de envío / Bidalketa-ekintzak
-      description: Usa {{ eguraldi_message }} como mensaje y {{ eguraldi_title }} como título.
-      default: []
-      selector:
-        action:
+    telegram:
+      name: Telegram
+      icon: mdi:send
+      input:
+        telegram_enabled:
+          name: Enviar por Telegram / Telegram bidez bidali
+          default: false
+          selector:
+            boolean:
+        telegram_chat:
+          name: Bot y chat de Telegram / Telegram bot-a eta txata
+          description: Elige un destino ya configurado en Telegram Bot. No necesitas copiar claves ni IDs de chat.
+          default: ''
+          selector:
+            entity:
+              filter:
+                - integration: telegram_bot
+                  domain: notify
+        telegram_topic:
+          name: Tema del grupo (opcional) / Taldeko gaia (aukerakoa)
+          description: Número del tema si tu grupo usa temas. Vacío envía al chat general.
+          default: ''
+          selector:
+            text:
+    home_assistant_notifications:
+      name: Home Assistant
+      icon: mdi:home-assistant
+      collapsed: true
+      input:
+        ha_enabled:
+          name: Mostrar en la campana de HA / HAren jakinarazpenetan erakutsi
+          description: Notificación dentro de HA; no es un aviso al móvil.
+          default: false
+          selector:
+            boolean:
+    mobile_notifications:
+      name: Móvil / Mugikorra
+      icon: mdi:cellphone-message
+      collapsed: true
+      input:
+        mobile_enabled:
+          name: Avisar al móvil / Mugikorrera bidali
+          default: false
+          selector:
+            boolean:
+        mobile_targets:
+          name: Móviles y tabletas / Mugikorrak eta tabletak
+          description: Destinos de la app de Home Assistant ya configurados.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - integration: mobile_app
+                  domain: notify
+    alexa_notifications:
+      name: Alexa
+      icon: mdi:speaker-message
+      collapsed: true
+      input:
+        alexa_enabled:
+          name: Avisar por Alexa / Alexa bidez abisatu
+          default: false
+          selector:
+            boolean:
+        alexa_targets:
+          name: Altavoces o grupos / Bozgorailuak edo taldeak
+          description: Elige Hablar o Anunciar de Alexa Devices; uno por altavoz para no duplicar.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - integration: alexa_devices
+                  domain: notify
+    other_notifications:
+      name: WhatsApp y otros canales / WhatsApp eta beste kanalak
+      icon: mdi:message
+      collapsed: true
+      description: Requiere un destino notify de una integración configurada previamente en HA. No conecta cuentas ni guarda claves.
+      input:
+        other_notify_enabled:
+          name: Enviar a otro canal / Beste kanal batera bidali
+          default: false
+          selector:
+            boolean:
+        other_notify_targets:
+          name: Destinos del canal / Kanalaren hartzaileak
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: notify
+    advanced:
+      name: Opciones avanzadas / Aukera aurreratuak
+      icon: mdi:cog
+      collapsed: true
+      input:
+        delivery:
+          name: Otras acciones / Beste ekintzak
+          description: Opcional. Conserva acciones anteriores. Si activas Telegram arriba, elimina aquí el envío antiguo al mismo chat para evitar duplicados. Variables disponibles eguraldi_message y eguraldi_title.
+          default: []
+          selector:
+            action:
 variables:
+  eguraldi_locality: !input locality
+  eguraldi_telegram_enabled: !input telegram_enabled
+  eguraldi_telegram_chat: !input telegram_chat
+  eguraldi_telegram_topic: !input telegram_topic
+  eguraldi_ha_enabled: !input ha_enabled
+  eguraldi_mobile_enabled: !input mobile_enabled
+  eguraldi_mobile_targets: !input mobile_targets
+  eguraldi_alexa_enabled: !input alexa_enabled
+  eguraldi_alexa_targets: !input alexa_targets
+  eguraldi_other_enabled: !input other_notify_enabled
+  eguraldi_other_targets: !input other_notify_targets
   eguraldi_enabled: !input enabled
   eguraldi_language: !input language
 triggers:
@@ -56,6 +169,94 @@ actions:
   - variables:
       eguraldi_title: "{{ eguraldi_event.messages[eguraldi_language].title }}"
       eguraldi_message: "{{ eguraldi_event.messages[eguraldi_language].message }}"
+      eguraldi_telegram_message: "{{ eguraldi_message }}"
+      eguraldi_telegram_parse_mode: plain_text
+      eguraldi_notification_id: "{{ 'eguraldi_laundry_' ~ eguraldi_locality }}"
+  - variables:
+      eguraldi_text_message: "{{ eguraldi_message | striptags }}"
+  - if:
+      - condition: template
+        value_template: "{{ eguraldi_ha_enabled }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          title: "{{ eguraldi_title }}"
+          message: "{{ eguraldi_text_message }}"
+          notification_id: "{{ eguraldi_notification_id }}"
+        continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ eguraldi_mobile_enabled and eguraldi_mobile_targets | length > 0 }}"
+    then:
+      - repeat:
+          for_each: "{{ eguraldi_mobile_targets | unique | list }}"
+          sequence:
+            - action: notify.send_message
+              target:
+                entity_id: "{{ repeat.item }}"
+              data:
+                title: "{{ eguraldi_title }}"
+                message: "{{ eguraldi_text_message }}"
+              continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ eguraldi_alexa_enabled and eguraldi_alexa_targets | length > 0 }}"
+    then:
+      - variables:
+          eguraldi_voice_message: >-
+            {{ eguraldi_text_message | regex_replace('[^\w\s.,:;!?¡¿%+()°—–-]', '')
+               | replace('–', ' a ') | replace('\n', '. ')
+               | regex_replace('\s+', ' ') | trim }}
+      - repeat:
+          for_each: "{{ eguraldi_alexa_targets | unique | list }}"
+          sequence:
+            - action: notify.send_message
+              target:
+                entity_id: "{{ repeat.item }}"
+              data:
+                message: "{{ eguraldi_voice_message }}"
+              continue_on_error: true
+  - if:
+      - condition: template
+        value_template: "{{ eguraldi_other_enabled and eguraldi_other_targets | length > 0 }}"
+    then:
+      - repeat:
+          for_each: >-
+            {{ eguraldi_other_targets | reject('in',
+               (eguraldi_mobile_targets if eguraldi_mobile_enabled else []) +
+               (eguraldi_alexa_targets if eguraldi_alexa_enabled else []) +
+               ([eguraldi_telegram_chat] if eguraldi_telegram_enabled else [])) | unique | list }}
+          sequence:
+            - action: notify.send_message
+              target:
+                entity_id: "{{ repeat.item }}"
+              data:
+                message: "{{ eguraldi_text_message }}"
+              continue_on_error: true
+  - sequence:
+      - if:
+          - condition: template
+            value_template: "{{ eguraldi_telegram_enabled }}"
+        then:
+          - if:
+              - condition: template
+                value_template: >-
+                  {{ not eguraldi_telegram_chat or not eguraldi_telegram_chat.startswith('notify.')
+                     or (eguraldi_telegram_topic | string | trim != ''
+                         and not (eguraldi_telegram_topic | string | regex_match('^[1-9][0-9]*$'))) }}
+            then:
+              - stop: Selecciona un chat de Telegram y un número de tema válido, o deja el tema vacío.
+                error: true
+          - action: telegram_bot.send_message
+            data: >-
+              {{ dict(entity_id=eguraldi_telegram_chat, message=eguraldi_telegram_message,
+                      parse_mode=eguraldi_telegram_parse_mode,
+                      message_thread_id=eguraldi_telegram_topic | int)
+                 if eguraldi_telegram_topic | string | trim != ''
+                 else dict(entity_id=eguraldi_telegram_chat, message=eguraldi_telegram_message,
+                           parse_mode=eguraldi_telegram_parse_mode) }}
+            continue_on_error: true
+    continue_on_error: true
   - sequence: !input delivery
 mode: queued
 max: 10

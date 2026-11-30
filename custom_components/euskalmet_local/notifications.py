@@ -162,14 +162,24 @@ def async_register_notification_summary(hass):
         )
         if entry is None or entry.domain != DOMAIN or coordinator is None:
             raise HomeAssistantError("Select a loaded Eguraldi locality")
-        return daily_message(
+        now = dt_util.utcnow()
+        result = daily_message(
             coordinator,
             entry.data.get("locality", entry.title),
             call.data["sections"],
             call.data["language"],
-            dt_util.utcnow(),
+            now,
             call.data["format"],
         )
+        result["telegram_message"] = daily_message(
+            coordinator,
+            entry.data.get("locality", entry.title),
+            call.data["sections"],
+            call.data["language"],
+            now,
+            "telegram_html",
+        )["message"]
+        return result
 
     hass.services.async_register(
         DOMAIN,

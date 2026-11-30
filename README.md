@@ -49,7 +49,7 @@ Su desarrollo propio se centra en conectar esa información con cada hogar:
 
 ## Notificaciones sin abrir el panel
 
-Tres blueprints opcionales: **ropa tendida** con lluvia y viento, **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Elige acciones de Telegram, aplicación móvil, notificación de HA o cualquier destino que tengas configurado. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
+Tres blueprints opcionales: **ropa tendida** con lluvia y viento, **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Desde **0.16.0**, elige directamente los canales y destinatarios: Telegram (bot, chat y tema opcional), aplicación móvil, notificación de HA, Alexa u otras entidades de notificación. Telegram prepara el formato automáticamente; las acciones manuales quedan en opciones avanzadas. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
 
 **Desde Eguraldi 0.14.0, los blueprints se añaden automáticamente a HA al configurar la integración**, también al actualizar una instalación anterior. El de ropa tendida se añade desde 0.15.0. Están incluidos en el paquete: no necesitas importarlos desde GitHub. Si ya los habías importado, se reutilizan esas copias sin sobrescribirlas. Todavía debes crear y activar una automatización para cada envío; instalar Eguraldi no envía mensajes.
 

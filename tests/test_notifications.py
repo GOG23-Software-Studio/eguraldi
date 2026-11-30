@@ -572,3 +572,98 @@ def test_laundry_blueprint_event_and_delivery_require_the_current_session(
         await restarted.async_shutdown()
 
     asyncio.run(scenario())
+
+
+def test_direct_channels_prepare_messages_and_isolate_delivery_errors(
+    tmp_path, monkeypatch
+):
+    from homeassistant.core import HomeAssistant
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.helpers import config_validation as cv
+    from homeassistant.helpers.script import Script
+
+    from custom_components.euskalmet_local.const import DOMAIN
+
+    async def scenario():
+        hass = HomeAssistant(str(tmp_path))
+        monkeypatch.setattr(dt_util, "utcnow", lambda: NOW)
+        monkeypatch.setattr(dt_util, "now", lambda: dt_util.as_local(NOW))
+        source = coordinator()
+        entry = SimpleNamespace(
+            domain=DOMAIN, data={"locality": "Ortuella"}, title="Eguraldi"
+        )
+        hass.config_entries = SimpleNamespace(async_get_entry=lambda value: entry)
+        hass.data[DOMAIN] = {"coordinators": {"one": source}}
+        notifications.async_register_notification_summary(hass)
+        calls = []
+
+        async def record(call):
+            calls.append((call.domain, dict(call.data)))
+            if "notify.mobile_bad" in call.data.get("entity_id", []):
+                raise HomeAssistantError("simulated destination failure")
+
+        for domain, service in [
+            ("telegram_bot", "send_message"),
+            ("notify", "send_message"),
+            ("persistent_notification", "create"),
+        ]:
+            hass.services.async_register(domain, service, record)
+        inputs = {
+            "enabled": True,
+            "telegram_enabled": True,
+            "telegram_chat": "notify.telegram_test",
+            "telegram_topic": "20",
+            "ha_enabled": True,
+            "mobile_enabled": True,
+            "mobile_targets": ["notify.mobile_bad", "notify.mobile_good"],
+            "alexa_enabled": True,
+            "alexa_targets": ["notify.alexa_test"],
+            "other_notify_enabled": True,
+            "other_notify_targets": [
+                "notify.other_test",
+                "notify.other_test",
+                "notify.telegram_test",
+                "notify.mobile_good",
+            ],
+            "format": "telegram_html",
+        }
+
+        async def run(**patch):
+            config = blueprint("daily_summary", **{**inputs, **patch})
+            script = Script(
+                hass,
+                cv.SCRIPT_SCHEMA(config["actions"]),
+                "Direct channels",
+                "automation",
+            )
+            await script.async_run(config["variables"])
+            await hass.async_block_till_done()
+
+        await run(enabled=False)
+        assert not calls
+        await run()
+        telegram = [data for domain, data in calls if domain == "telegram_bot"]
+        assert len(telegram) == 1 and telegram[0]["message_thread_id"] == 20
+        assert telegram[0]["parse_mode"] == "html" and "<b>" in telegram[0]["message"]
+        others = [data for domain, data in calls if domain == "notify"]
+        assert len(others) == 4  # bad mobile, good mobile, Alexa, other (deduplicated).
+        assert all("<b>" not in data["message"] for data in others)
+        voice = next(
+            data["message"]
+            for data in others
+            if "notify.alexa_test" in data["entity_id"]
+        )
+        assert "🌦" not in voice and "Temperatura" in voice
+        calls.clear()
+        await run(telegram_topic="")
+        assert "message_thread_id" not in next(
+            data for domain, data in calls if domain == "telegram_bot"
+        )
+        calls.clear()
+        await run(telegram_topic="invalid")
+        assert not any(domain == "telegram_bot" for domain, data in calls)
+        assert any(
+            "notify.other_test" in data.get("entity_id", []) for domain, data in calls
+        )
+
+    asyncio.run(scenario())
