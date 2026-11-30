@@ -204,7 +204,12 @@ def daily_message(coordinator, locality, sections, language, now):
             warnings = candidates(coordinator, zone, now)
             if warnings:
                 lines.extend(
-                    warning_message(i, locality, language)["message"] for i in warnings
+                    "\n".join(
+                        warning_message(i, locality, language)["message"].splitlines()[
+                            :2
+                        ]
+                    )
+                    for i in warnings
                 )
             elif not data.get("alerts", {}).get("alerts"):
                 lines.append(
@@ -222,8 +227,15 @@ def daily_message(coordinator, locality, sections, language, now):
         f"Eguraldi · {plain(locality)} · "
         f"{dt_util.as_local(now).strftime('%d/%m %H:%M %Z')}"
     )
+    message = prefix + "\n" + "\n".join(lines) if lines else ""
+    if len(message) > 3500:
+        message = message[:3350].rsplit("\n", 1)[0] + (
+            "\nLaburpena moztuta. Kontsultatu abisu guztiak Euskalmeten."
+            if eu
+            else "\nResumen recortado. Consulta todos los avisos en Euskalmet."
+        )
     return {
         "title": f"Eguraldi · {plain(locality)}",
         "available": bool(lines),
-        "message": prefix + "\n" + "\n".join(lines) if lines else "",
+        "message": message,
     }

@@ -37,6 +37,8 @@ No se inventan probabilidades de lluvia ni se usa la temperatura de la estación
 
 La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message` y `available`; por sí sola no envía nada.
 
+El resumen muestra nivel, fenómeno y periodo de cada aviso, sin repetir el comunicado completo. Se limita a 3500 caracteres para facilitar el envío; si hay demasiados avisos, indica que se ha recortado y remite a Euskalmet. Los avisos individuales sí incluyen el texto oficial, limitado a 2500 caracteres de detalle.
+
 ## Ejemplo de una acción de envío
 
 Para comprobar el formato dentro de HA, puedes elegir **Notificaciones persistentes: Crear** e introducir las dos variables de mensaje y título. Para Telegram o el móvil, selecciona la acción correspondiente de tu instalación y su destinatario. Eguraldi no solicita tokens de Telegram ni guarda credenciales de esos servicios.

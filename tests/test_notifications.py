@@ -288,6 +288,13 @@ def test_summary_never_invents_current_data_probability_or_all_clear():
     )
 
 
+def test_summary_keeps_many_warnings_bounded_and_labels_truncation():
+    source = coordinator([warning(cause=f"CAUSE_{i}") for i in range(100)])
+    result = daily_message(source, "Ortuella", ["alerts"], "es", NOW)
+    assert result["available"] and len(result["message"]) <= 3500
+    assert "Resumen recortado" in result["message"]
+
+
 def blueprint(name, **inputs):
     from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
     from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
