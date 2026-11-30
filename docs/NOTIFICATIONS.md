@@ -29,13 +29,17 @@ El registro local evita repeticiones; no es una confirmación de entrega. Si HA 
 
 Elige hora, días y contenido. La hora inicial es **09:15**, pero el envío está desactivado hasta que lo actives expresamente.
 
-- Temperatura actual medida en la estación, si tiene menos de 45 minutos.
+- Temperatura, humedad y viento medidos en la estación, si cada medición tiene menos de 45 minutos. La etiqueta del mensaje es «Temperatura». La humedad conserva el valor publicado, sin limitarlo artificialmente al 100 %.
 - Previsión de hoy: estado del cielo y mínima/máxima cuando la fuente los proporciona y la previsión está actualizada.
 - Avisos oficiales publicados para tu zona. Si no se pueden comprobar, se indica; no se anuncia que no haya riesgos basándose en datos caducados.
 
 No se inventan probabilidades de lluvia ni se usa la temperatura de la estación como si fuera una medición de tu casa. Las secciones sin datos se omiten, salvo la indicación de avisos no comprobables. Si no hay contenido, no se ejecuta el envío. Si HA estaba apagado a la hora programada, no se recupera ese envío.
 
 La acción **Eguraldi: Generar resumen de notificación** (`euskalmet_local.notification_summary`) permite obtener el texto para otras automatizaciones. Devuelve `title`, `message` y `available`; por sí sola no envía nada.
+
+Desde 0.13.1 el blueprint ofrece tres formatos: **Visual con iconos**, **Telegram HTML con negritas** y **Texto sencillo sin iconos**. En Telegram, elige también el modo de análisis **HTML** en la acción de envío si usas el formato Telegram HTML; para los otros formatos utiliza texto sin formato. No envíes HTML a un destino de voz. Fechas en castellano o euskera y valores con coma decimal; temperaturas y viento con un decimal. La previsión del cielo se identifica como «Hoy» para distinguirla de las mediciones actuales.
+
+Para actualizar un blueprint ya importado, abre **Ajustes → Automatizaciones y escenas → Planos → menú del blueprint → Reimportar**. Las automatizaciones existentes conservan su horario, localidad y acciones; el formato inicial es visual. Cambia el formato y el modo de análisis de tu destino cuando quieras activar negritas.
 
 El resumen muestra nivel, fenómeno y periodo de cada aviso, sin repetir el comunicado completo. Se limita a 3500 caracteres para facilitar el envío; si hay demasiados avisos, indica que se ha recortado y remite a Euskalmet. Los avisos individuales sí incluyen el texto oficial, limitado a 2500 caracteres de detalle.
 

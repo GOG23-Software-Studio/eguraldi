@@ -168,6 +168,7 @@ def async_register_notification_summary(hass):
             call.data["sections"],
             call.data["language"],
             dt_util.utcnow(),
+            call.data["format"],
         )
 
     hass.services.async_register(
@@ -178,6 +179,9 @@ def async_register_notification_summary(hass):
             {
                 vol.Required("entry_id"): str,
                 vol.Optional("language", default="es"): vol.In(("es", "eu")),
+                vol.Optional("format", default="visual"): vol.In(
+                    ("plain", "visual", "telegram_html")
+                ),
                 vol.Optional("sections", default=["current", "today", "alerts"]): [
                     vol.In(("current", "today", "alerts"))
                 ],

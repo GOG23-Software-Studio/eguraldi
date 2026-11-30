@@ -16,6 +16,11 @@ notification_summary:
         select:
           multiple: true
           options: [current, today, alerts]
+    format:
+      default: visual
+      selector:
+        select:
+          options: [plain, visual, telegram_html]
 configure_microclimate:
   fields:
     entry_id:

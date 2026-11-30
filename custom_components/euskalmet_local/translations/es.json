@@ -515,6 +515,9 @@
         },
         "sections": {
           "name": "Contenido"
+        },
+        "format": {
+          "name": "Formato del mensaje"
         }
       }
     }

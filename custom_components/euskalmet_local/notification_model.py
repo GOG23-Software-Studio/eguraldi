@@ -133,109 +133,229 @@ def warning_message(item, locality, language="es"):
     return {"title": title, "message": f"{message}\n{period}\n{detail}\nEuskalmet"}
 
 
-def daily_message(coordinator, locality, sections, language, now):
+def daily_message(coordinator, locality, sections, language, now, format="visual"):
+    """Render the same verified data for text, visual and Telegram HTML delivery."""
     eu = language == "eu"
-    lines = []
+    visual = format != "plain"
+    rich = format == "telegram_html"
+
+    def text(value):
+        return html.escape(str(value), quote=False) if rich else str(value)
+
+    def bold(value):
+        value = text(value)
+        return f"<b>{value}</b>" if rich else value
+
+    def icon(value):
+        return value + " " if visual else ""
+
+    def decimal(value, trim=False):
+        result = f"{value:.1f}"
+        if trim:
+            result = result.removesuffix(".0")
+        return result.replace(".", ",")
+
     data = coordinator.data or {}
+    current, sky, limits_line, alerts = [], "", "", []
     if "current" in sections:
-        reading = (data.get("current") or {}).get("temperature") or {}
-        value = number(reading.get("value"))
-        if (
-            value is not None
-            and reading.get("stale") is not True
-            and recent(
-                stamp(reading.get("observed_at")),
-                now,
-                timedelta(minutes=45),
-                timedelta(minutes=5),
+        for key, label, symbol, unit in [
+            ("temperature", "Tenperatura" if eu else "Temperatura", "🌡", "°C"),
+            ("humidity", "Hezetasuna" if eu else "Humedad", "💧", "%"),
+            ("wind_speed", "Haizea" if eu else "Viento", "💨", "km/h"),
+        ]:
+            reading = (data.get("current") or {}).get(key) or {}
+            value = number(reading.get("value"))
+            if (
+                value is None
+                or (key != "temperature" and value < 0)
+                or reading.get("stale") is True
+                or not recent(
+                    stamp(reading.get("observed_at")),
+                    now,
+                    timedelta(minutes=45),
+                    timedelta(minutes=5),
+                )
+            ):
+                continue
+            shown = f"{decimal(value, key == 'humidity')} {unit}"
+            current.append(
+                icon(symbol)
+                + text(label)
+                + ": "
+                + (bold(shown) if key == "temperature" else text(shown))
             )
-        ):
-            label = "Estazioan orain" if eu else "Ahora en la estación"
-            lines.append(f"{label}: {value:g} °C.")
     if "today" in sections and forecast_is_fresh(coordinator, "daily", now):
         today = dt_util.as_local(now).date().isoformat()
         for day in data.get("forecast_daily", []):
-            if str(day.get("date", ""))[:10] != today:
+            if not isinstance(day, dict) or str(day.get("date", ""))[:10] != today:
                 continue
-            limits = day.get("temperatureRange") or {}
             condition = WEATHER_MAP.get(str((day.get("weather") or {}).get("id", "")))
+            labels = {
+                "sunny": "oskarbi",
+                "partlycloudy": "hodei tarteak",
+                "cloudy": "hodeitsu",
+                "fog": "lainoa",
+                "rainy": "euria",
+                "pouring": "euri handia",
+                "snowy": "elurra",
+                "snowy-rainy": "elur bustia",
+                "lightning": "ekaitza",
+                "lightning-rainy": "ekaitza eta euria",
+                "hail": "kazkabarra",
+            }
+            symbols = {
+                "sunny": "☀️",
+                "partlycloudy": "🌤",
+                "cloudy": "☁️",
+                "fog": "🌫",
+                "rainy": "🌧",
+                "pouring": "🌧",
+                "snowy": "🌨",
+                "snowy-rainy": "🌨",
+                "lightning": "⛈",
+                "lightning-rainy": "⛈",
+                "hail": "🌨",
+            }
             if condition:
-                labels = {
-                    "sunny": "oskarbi",
-                    "partlycloudy": "hodei tarteak",
-                    "cloudy": "hodeitsu",
-                    "fog": "lainoa",
-                    "rainy": "euria",
-                    "pouring": "euri handia",
-                    "snowy": "elurra",
-                    "snowy-rainy": "elur bustia",
-                    "lightning": "ekaitza",
-                    "lightning-rainy": "ekaitza eta euria",
-                    "hail": "kazkabarra",
-                }
                 label = (
                     labels.get(condition)
                     if eu
                     else spanish_weather_condition(condition)
                 )
                 if label:
-                    lines.append(
-                        f"Gaurko iragarpena: {label}."
-                        if eu
-                        else f"Previsión de hoy: {label.lower()}."
+                    sky = icon(symbols.get(condition, "🌦")) + text(
+                        f"Gaur: {label}" if eu else f"Hoy: {label.lower()}"
                     )
+            limits = day.get("temperatureRange") or {}
             low, high = number(limits.get("min")), number(limits.get("max"))
             if low is not None and high is not None and low <= high:
-                lines.append(
-                    f"Gaurko iragarpena: {low:g}–{high:g} °C."
-                    if eu
-                    else f"Previsión de hoy: mínima {low:g} °C, máxima {high:g} °C."
+                maximum, minimum = (
+                    ("Maximoa", "Minimoa") if eu else ("Máxima", "Mínima")
+                )
+                limits_line = (
+                    icon("🔺")
+                    + text(maximum)
+                    + ": "
+                    + bold(f"{decimal(high)} °C")
+                    + " · "
+                    + icon("🔻")
+                    + text(minimum)
+                    + ": "
+                    + bold(f"{decimal(low)} °C")
                 )
             break
     if "alerts" in sections:
         if not alerts_are_fresh(coordinator, now):
-            lines.append(
-                "Ezin dira abisuak egiaztatu orain."
-                if eu
-                else "No se pueden comprobar los avisos ahora."
+            alerts.append(
+                icon("⚠️")
+                + text(
+                    "Ezin dira abisuak egiaztatu orain."
+                    if eu
+                    else "No se pueden comprobar los avisos ahora."
+                )
             )
         else:
-            zone = coordinator.api.alert_zone
-            warnings = candidates(coordinator, zone, now)
+            warnings = candidates(coordinator, coordinator.api.alert_zone, now)
             if warnings:
-                lines.extend(
-                    "\n".join(
-                        warning_message(i, locality, language)["message"].splitlines()[
-                            :2
-                        ]
-                    )
-                    for i in warnings
-                )
+                for item in warnings:
+                    symbol = {"yellow": "🟡", "orange": "🟠", "red": "🔴"}[
+                        item["level"]
+                    ]
+                    message = warning_message(item, locality, language)[
+                        "message"
+                    ].splitlines()
+                    alerts.append(icon(symbol) + text("\n".join(message[:2])))
             elif not data.get("alerts", {}).get("alerts"):
-                lines.append(
-                    "Ez dago abisu meteorologikorik argitaratuta."
-                    if eu
-                    else "No hay avisos meteorológicos publicados."
+                alerts.append(
+                    icon("✅")
+                    + text(
+                        "Ez dago abisu meteorologikorik argitaratuta."
+                        if eu
+                        else "Sin avisos meteorológicos publicados."
+                    )
                 )
             else:
-                lines.append(
-                    "Kontsultatu Euskalmeten abisuen xehetasunak."
-                    if eu
-                    else "Consulta el detalle de los avisos de Euskalmet."
+                alerts.append(
+                    icon("⚠️")
+                    + text(
+                        "Kontsultatu Euskalmeten abisuen xehetasunak."
+                        if eu
+                        else "Consulta el detalle de los avisos de Euskalmet."
+                    )
                 )
-    prefix = (
-        f"Eguraldi · {plain(locality)} · "
-        f"{dt_util.as_local(now).strftime('%d/%m %H:%M %Z')}"
-    )
-    message = prefix + "\n" + "\n".join(lines) if lines else ""
-    if len(message) > 3500:
-        message = message[:3350].rsplit("\n", 1)[0] + (
-            "\nLaburpena moztuta. Kontsultatu abisu guztiak Euskalmeten."
-            if eu
-            else "\nResumen recortado. Consulta todos los avisos en Euskalmet."
+    # Names are translated explicitly, independent of the host OS locale.
+    local = dt_util.as_local(now)
+    if eu:
+        weekdays = [
+            "Astelehena",
+            "Asteartea",
+            "Asteazkena",
+            "Osteguna",
+            "Ostirala",
+            "Larunbata",
+            "Igandea",
+        ]
+        months = [
+            "urtarrila",
+            "otsaila",
+            "martxoa",
+            "apirila",
+            "maiatza",
+            "ekaina",
+            "uztaila",
+            "abuztua",
+            "iraila",
+            "urria",
+            "azaroa",
+            "abendua",
+        ]
+        date = (
+            f"{weekdays[local.weekday()]} · {months[local.month - 1]} "
+            f"{local.day} · {local:%H:%M}"
         )
+        title = f"Eguraldia · {plain(locality)}"
+    else:
+        weekdays = [
+            "Lunes",
+            "Martes",
+            "Miércoles",
+            "Jueves",
+            "Viernes",
+            "Sábado",
+            "Domingo",
+        ]
+        months = [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre",
+        ]
+        date = (
+            f"{weekdays[local.weekday()]} {local.day} de "
+            f"{months[local.month - 1]} · {local:%H:%M}"
+        )
+        title = f"El tiempo en {plain(locality)}"
+    body = [line for line in [sky, "\n".join(current), limits_line, *alerts] if line]
+    message = icon("🌦") + bold(title) + "\n" + text(date)
+    for block in body:
+        if len(message) + len(block) + 2 > 3350:
+            message += "\n\n" + text(
+                "Laburpena moztuta. Kontsultatu abisu guztiak Euskalmeten."
+                if eu
+                else "Resumen recortado. Consulta todos los avisos en Euskalmet."
+            )
+            break
+        message += "\n\n" + block
     return {
         "title": f"Eguraldi · {plain(locality)}",
-        "available": bool(lines),
-        "message": message,
+        "available": bool(body),
+        "message": message if body else "",
     }

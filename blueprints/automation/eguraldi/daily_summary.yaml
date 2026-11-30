@@ -2,7 +2,7 @@ blueprint:
   name: Eguraldi · Resumen programado / Laburpen programatua
   description: >-
     Resumen meteorológico a la hora y los días elegidos, con HA en segundo plano.
-    Requiere Eguraldi 0.13.0. Envío desactivado por defecto, sin destinatario automático.
+    Requiere Eguraldi 0.13.1. Envío desactivado por defecto, sin destinatario automático.
     Usa {{ eguraldi_message }} y, si lo admite tu destino, {{ eguraldi_title }}.
     Telegram, móvil o voz se configuran previamente en HA y se eligen en las acciones.
     No recupera horarios perdidos si HA estaba apagado. No inventa datos ausentes.
@@ -47,7 +47,7 @@ blueprint:
         select:
           multiple: true
           options:
-            - {value: current, label: Temperatura de la estación / Estazioko tenperatura}
+            - {value: current, label: "Temperatura, humedad y viento / Tenperatura, hezetasuna eta haizea"}
             - {value: today, label: Previsión de hoy / Gaurko iragarpena}
             - {value: alerts, label: Avisos / Abisuak}
     language:
@@ -56,6 +56,16 @@ blueprint:
       selector:
         select:
           options: [es, eu]
+    format:
+      name: Formato del mensaje / Mezuaren formatua
+      description: Para Telegram HTML selecciona también HTML en la acción de envío. Texto sencillo sirve para voz.
+      default: visual
+      selector:
+        select:
+          options:
+            - {value: visual, label: Visual con iconos / Ikonoekin}
+            - {value: telegram_html, label: Telegram HTML con negritas / Telegram HTML letra lodiz}
+            - {value: plain, label: Texto sencillo sin iconos / Testu soila}
     delivery:
       name: Acciones de envío / Bidalketa-ekintzak
       description: Usa {{ eguraldi_message }} como mensaje y {{ eguraldi_title }} como título.
@@ -78,6 +88,7 @@ actions:
       entry_id: !input locality
       language: !input language
       sections: !input sections
+      format: !input format
     response_variable: eguraldi_summary
   - condition: template
     value_template: "{{ eguraldi_summary.available }}"

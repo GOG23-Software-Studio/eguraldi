@@ -69,6 +69,7 @@ def monitor(monkeypatch, coord, store=None, enabled=True, locality="Ortuella"):
     events = []
     monkeypatch.setattr(notifications, "Store", lambda *args: store)
     monkeypatch.setattr(dt_util, "utcnow", lambda: NOW)
+    monkeypatch.setattr(dt_util, "now", lambda: dt_util.as_local(NOW))
     hass = SimpleNamespace(
         bus=SimpleNamespace(async_fire=lambda name, data: events.append(data))
     )
@@ -271,8 +272,9 @@ def test_summary_never_invents_current_data_probability_or_all_clear():
     result = daily_message(
         source, "Ortuella", ["current", "today", "alerts"], "es", NOW
     )
-    assert "12 °C" in result["message"] and "mínima 0 °C" in result["message"]
-    assert "No hay avisos" in result["message"]
+    assert "Temperatura: 12,0 °C" in result["message"]
+    assert "Mínima: 0,0 °C" in result["message"]
+    assert "Sin avisos" in result["message"]
     source.alerts_updated = NOW - timedelta(hours=1)
     source.daily_forecast_updated = NOW - timedelta(hours=7)
     source.data["current"]["temperature"]["stale"] = True
@@ -388,13 +390,60 @@ def test_blueprints_execute_real_ha_filters_without_remote_messages(
         hass.data[DOMAIN] = {"coordinators": {"one": source}}
         notifications.async_register_notification_summary(hass)
         for enabled, count in [(False, 4), (True, 5)]:
-            config = blueprint("daily_summary", enabled=enabled, delivery=delivery)
+            config = blueprint(
+                "daily_summary",
+                enabled=enabled,
+                delivery=delivery,
+                format="telegram_html",
+            )
             script = Script(
                 hass, cv.SCRIPT_SCHEMA(config["actions"]), "Summary", "automation"
             )
             await script.async_run(config["variables"])
             await hass.async_block_till_done()
             assert len(delivered) == count
-        assert "Previsión de hoy" in delivered[-1]["message"]
+        assert "Máxima: <b>14,0 °C</b>" in delivered[-1]["message"]
 
     asyncio.run(scenario())
+
+
+def test_visual_html_and_plain_summary_share_fresh_measurements_and_escape_text():
+    source = coordinator([warning()])
+    source.data["current"].update(
+        {
+            "temperature": {"value": 12.37, "observed_at": NOW.isoformat()},
+            "humidity": {"value": 101.2, "observed_at": NOW.isoformat()},
+            "wind_speed": {"value": 6.72, "observed_at": NOW.isoformat()},
+        }
+    )
+    source.data["forecast_daily"][0]["weather"] = {"id": "00"}
+    for format in ("visual", "plain", "telegram_html"):
+        result = daily_message(
+            source,
+            "Ortuella & <test>",
+            ["current", "today", "alerts"],
+            "es",
+            NOW,
+            format,
+        )
+        assert "12,4 °C" in result["message"]
+        assert "Humedad: 101,2 %" in result["message"]
+        assert "Viento: 6,7 km/h" in result["message"]
+        assert "Lunes 30 de noviembre" in result["message"]
+        assert "Hoy: soleado" in result["message"]
+        assert "estación" not in result["message"]
+        if format == "telegram_html":
+            assert "<b>12,4 °C</b>" in result["message"]
+            assert "Ortuella &amp;" in result["message"]
+            assert "<test>" not in result["message"]
+        elif format == "plain":
+            assert "🌡" not in result["message"] and "<b>" not in result["message"]
+        else:
+            assert "🌡" in result["message"] and "<b>" not in result["message"]
+    source.data["current"]["humidity"]["observed_at"] = (
+        NOW - timedelta(hours=1)
+    ).isoformat()
+    source.data["current"]["wind_speed"]["stale"] = True
+    result = daily_message(source, "Ortuella", ["current"], "eu", NOW)
+    assert "Tenperatura: 12,4 °C" in result["message"]
+    assert "Hezetasuna:" not in result["message"] and "Haizea:" not in result["message"]

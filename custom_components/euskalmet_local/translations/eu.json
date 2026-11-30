@@ -515,6 +515,9 @@
         },
         "sections": {
           "name": "Edukia"
+        },
+        "format": {
+          "name": "Mezuaren formatua"
         }
       }
     }
