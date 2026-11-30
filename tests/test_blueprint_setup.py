@@ -43,7 +43,7 @@ def test_install_reuses_imports_preserves_edits_and_never_creates_automations(tm
             path.replace("\\", "/"): item
             for path, item in (await manager.async_get_blueprints()).items()
         }
-        assert len(loaded) == 2
+        assert len(loaded) == 3
         assert loaded[paths["daily_summary"]].name == "My customized summary"
         assert not (tmp_path / "automations.yaml").exists()
         assert not hass.services.has_service("telegram_bot", "send_message")

@@ -1,0 +1,61 @@
+blueprint:
+  name: Eguraldi · Ropa tendida / Arropa esekia
+  description: >-
+    Avisos de lluvia o viento para la ropa que has marcado fuera. Requiere Eguraldi
+    0.15.0. Configura Notificaciones → Ropa tendida, elige el destino Blueprint y
+    tus umbrales. Después crea esta automatización, activa el envío y marca Tengo
+    ropa tendida cuando tiendas. Usa {{ eguraldi_message }} en tus acciones de
+    Telegram, móvil, voz u otros destinos. Para Telegram elige Texto sin formato.
+    El registro evita repeticiones, pero no confirma entrega ni reintenta fallos.
+  domain: automation
+  homeassistant:
+    min_version: 2026.8.0
+  source_url: https://github.com/GOG23-Software-Studio/eguraldi/blob/main/blueprints/automation/eguraldi/laundry_alerts.yaml
+  input:
+    enabled:
+      name: Activar envío / Bidalketa aktibatu
+      default: false
+      selector:
+        boolean:
+    locality:
+      name: Localidad de Eguraldi / Eguraldiren herria
+      selector:
+        config_entry:
+          integration: euskalmet_local
+    language:
+      name: Idioma del mensaje / Mezuaren hizkuntza
+      default: es
+      selector:
+        select:
+          options: [es, eu]
+    delivery:
+      name: Acciones de envío / Bidalketa-ekintzak
+      description: Usa {{ eguraldi_message }} como mensaje y {{ eguraldi_title }} como título.
+      default: []
+      selector:
+        action:
+variables:
+  eguraldi_enabled: !input enabled
+  eguraldi_language: !input language
+triggers:
+  - trigger: event
+    event_type: euskalmet_local_laundry_alert
+    event_data:
+      entry_id: !input locality
+actions:
+  - condition: template
+    value_template: "{{ eguraldi_enabled and trigger is defined and trigger.platform == 'event' }}"
+  - variables:
+      eguraldi_event: "{{ trigger.event.data }}"
+  - condition: template
+    value_template: >-
+      {{ as_timestamp(eguraldi_event.expires_at,0) > as_timestamp(now())
+         and is_state(eguraldi_event.entity_id,'on')
+         and state_attr(eguraldi_event.entity_id,'alerts_enabled') == true
+         and state_attr(eguraldi_event.entity_id,'session_started') == eguraldi_event.session_started }}
+  - variables:
+      eguraldi_title: "{{ eguraldi_event.messages[eguraldi_language].title }}"
+      eguraldi_message: "{{ eguraldi_event.messages[eguraldi_language].message }}"
+  - sequence: !input delivery
+mode: queued
+max: 10

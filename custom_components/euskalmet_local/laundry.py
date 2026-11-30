@@ -3,6 +3,7 @@
 import logging
 from datetime import timedelta
 
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -19,11 +20,17 @@ from .laundry_model import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+EVENT_LAUNDRY = f"{DOMAIN}_laundry_alert"
 
 
 def destinations(hass):
     """Only explicitly selected destinations; never the generic notify broadcast."""
     result = {"persistent_notification": "Home Assistant"}
+    result["blueprint"] = (
+        "Blueprint · bidalketa-ekintzak aukeratu"
+        if str(getattr(hass.config, "language", "es")).startswith("eu")
+        else "Blueprint · elegir acciones de envío"
+    )
     for entity_id in hass.states.async_entity_ids("notify"):
         state = hass.states.get(entity_id)
         result[f"entity:{entity_id}"] = state.name if state else entity_id
@@ -140,6 +147,14 @@ class LaundryCoordinator(DataUpdateCoordinator):
         if target not in destinations(self.hass):
             self.status = "target_unavailable"
             return {}
+        session_entity = None
+        if target == "blueprint":
+            session_entity = er.async_get(self.hass).async_get_entity_id(
+                "switch", DOMAIN, f"{self.entry.entry_id}_laundry_out"
+            )
+            if not session_entity:
+                self.status = "target_unavailable"
+                return {}
         kinds = sorted(set(candidate["kinds"]) - sent)
         locality = self.entry.data.get("locality", self.entry.title)
         title = f"Eguraldi · {locality}"
@@ -148,11 +163,37 @@ class LaundryCoordinator(DataUpdateCoordinator):
         session = self.session
         self.session["sent"] = sorted(sent | set(kinds))
         self.last_sent = now
-        self.session["delivery"] = "delivery_failed"
+        self.session["delivery"] = (
+            "event_emitted" if target == "blueprint" else "delivery_failed"
+        )
         await self._save()
         if self.stopping or not self.active or self.session is not session:
             return {}
         try:
+            if target == "blueprint":
+                self.status = "event_emitted"
+                self.hass.bus.async_fire(
+                    EVENT_LAUNDRY,
+                    {
+                        "entry_id": self.entry.entry_id,
+                        "entity_id": session_entity,
+                        "session_started": self.session["started"],
+                        "expires_at": (now + timedelta(minutes=5)).isoformat(),
+                        "risks": kinds,
+                        "messages": {
+                            language: {
+                                "title": title,
+                                "message": notification_message(
+                                    locality, kinds, language
+                                ),
+                            }
+                            for language in ("es", "eu")
+                        },
+                    },
+                )
+                # Publish coordinator state before event handlers validate the session.
+                # All reservation state is already persisted; no awaited work here.
+                return {}
             if target == "persistent_notification":
                 await self.hass.services.async_call(
                     "persistent_notification",

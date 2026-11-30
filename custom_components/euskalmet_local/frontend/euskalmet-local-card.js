@@ -1,19 +1,19 @@
-import {buildHeadlines,headlineTopics,HEADLINE_TOPICS} from './eguraldi-headlines-model.js?v=0.14.0';
-import './eguraldi-headlines-card.js?v=0.14.0';
-import {daySummaryPlan,summaryAlerts} from './eguraldi-day-summary-model.js?v=0.14.0';
-import {vehicleWashPlan} from './eguraldi-vehicle-wash-model.js?v=0.14.0';
-import {openLaundrySettings} from './eguraldi-laundry-settings.js?v=0.14.0';
+import {buildHeadlines,headlineTopics,HEADLINE_TOPICS} from './eguraldi-headlines-model.js?v=0.15.0';
+import './eguraldi-headlines-card.js?v=0.15.0';
+import {daySummaryPlan,summaryAlerts} from './eguraldi-day-summary-model.js?v=0.15.0';
+import {vehicleWashPlan} from './eguraldi-vehicle-wash-model.js?v=0.15.0';
+import {openLaundrySettings} from './eguraldi-laundry-settings.js?v=0.15.0';
 /* Eguraldi — GOG23 Software Studio. MIT. Icons: Meteocons / Bas Milius. */
-import './euskalmet-alert-card.js?v=0.14.0';
-import './eguraldi-comparison-card.js?v=0.14.0';
-import './eguraldi-microclimate-card.js?v=0.14.0';
-import './euskalmet-history-card.js?v=0.14.0-controls';
-import './euskalmet-radar-map-card.js?v=0.14.0';
+import './euskalmet-alert-card.js?v=0.15.0';
+import './eguraldi-comparison-card.js?v=0.15.0';
+import './eguraldi-microclimate-card.js?v=0.15.0';
+import './euskalmet-history-card.js?v=0.15.0-controls';
+import './euskalmet-radar-map-card.js?v=0.15.0';
 
-import {DRYING_CSS} from './eguraldi-drying-style.js?v=0.14.0';
-import {dryingPlan} from './eguraldi-drying-model.js?v=0.14.0';
+import {DRYING_CSS} from './eguraldi-drying-style.js?v=0.15.0';
+import {dryingPlan} from './eguraldi-drying-model.js?v=0.15.0';
 
-import {outingPlan} from './eguraldi-outing-model.js?v=0.14.0';
+import {outingPlan} from './eguraldi-outing-model.js?v=0.15.0';
 
 const EU_TEXT = {
   "Titulares de Eguraldi":"Eguraldiren titularrak",
@@ -121,6 +121,7 @@ const EU_TEXT = {
   "Intervalo entre avisos en curso": "Abisuen arteko tartea martxan",
   "El destino de los avisos no está disponible": "Abisuen hartzailea ez dago erabilgarri",
   "Aviso enviado para esta sesión": "Saio honetarako abisua bidalita",
+  "Aviso entregado a la automatización; revisa sus trazas": "Abisua automatizazioari emanda; begiratu haren aztarnak",
   "No se ha podido confirmar la entrega del aviso": "Ezin izan da abisuaren bidalketa baieztatu",
   "No se pudo cambiar el seguimiento de la ropa": "Ezin izan da arroparen jarraipena aldatu",
 
@@ -535,7 +536,7 @@ export class EuskalmetLocalCard extends HTMLElement {
     const state=this._state('laundry_out');
     if(!state)return '';
     const enabled=state.attributes?.alerts_enabled===true,active=state.state==='on',available=!['unknown','unavailable'].includes(state.state);
-    const statuses={disabled:'Avisos desactivados',idle:'Activa el seguimiento cuando tiendas',watching:'Vigilando lluvia y viento según tu configuración',quiet_hours:'Fuera del horario de avisos',no_forecast:'Sin previsión reciente: avisos en pausa',cooldown:'Intervalo entre avisos en curso',target_unavailable:'El destino de los avisos no está disponible',notified:'Aviso enviado para esta sesión',delivery_failed:'No se ha podido confirmar la entrega del aviso'};
+    const statuses={disabled:'Avisos desactivados',idle:'Activa el seguimiento cuando tiendas',watching:'Vigilando lluvia y viento según tu configuración',quiet_hours:'Fuera del horario de avisos',no_forecast:'Sin previsión reciente: avisos en pausa',cooldown:'Intervalo entre avisos en curso',target_unavailable:'El destino de los avisos no está disponible',notified:'Aviso enviado para esta sesión',event_emitted:'Aviso entregado a la automatización; revisa sus trazas',delivery_failed:'No se ha podido confirmar la entrega del aviso'};
     return `<div class="laundry-control"><div><strong>${escapeHTML(this._t('Ropa tendida'))}</strong><span role="status">${escapeHTML(this._t(statuses[state.attributes?.monitoring_status]||statuses.idle))}</span></div><button data-laundry-toggle aria-pressed="${active}" ${!available||!enabled?'disabled':''}>${escapeHTML(this._t(active?'Ya he recogido la ropa':'Tengo ropa tendida'))}</button><button data-laundry-config>${escapeHTML(this._t('Configurar avisos'))}</button></div>`;
   }
   _drying(){

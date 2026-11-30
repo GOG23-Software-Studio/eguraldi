@@ -275,7 +275,6 @@ def test_locality_options_apply_once_keep_identity_and_allow_manual_station(
             "locality",
             "station",
             "microclimate",
-            "laundry",
             "notifications",
         ]
         result = await flow.async_step_locality({"locality": "Bilbao"})
@@ -333,7 +332,9 @@ def test_notification_options_default_off_and_preserve_existing_settings(monkeyp
     async def scenario():
         flow, entry, updates, _ = options_locality_fixture(monkeypatch)
         entry.options = {"microclimate_enabled": True, "laundry_enabled": False}
-        form = await flow.async_step_notifications()
+        hub = await flow.async_step_notifications()
+        assert hub["menu_options"] == ["notification_blueprints", "laundry"]
+        form = await flow.async_step_notification_blueprints()
         assert form["data_schema"]({}) == {"official_alerts_enabled": False}
         assert form["description_placeholders"]["official_alerts_url"].startswith(
             "https://my.home-assistant.io/redirect/blueprint_import/"

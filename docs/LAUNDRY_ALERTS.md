@@ -4,7 +4,7 @@ Disponibles desde Eguraldi 0.5.0. **Desactivados por defecto**, independientes p
 
 ## Configurar desde Home Assistant
 
-1. Pulsa **Configurar avisos** en la tarjeta **¿Puedo tender fuera?** para abrir el formulario de esa localidad sin salir del panel. También puedes abrir **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Avisos de ropa tendida** en la entrada de tu localidad.
+1. Pulsa **Configurar avisos** en la tarjeta **¿Puedo tender fuera?** para abrir el formulario de esa localidad sin salir del panel. También puedes abrir **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones → Ropa tendida · lluvia y viento**.
 2. Elige un destino: una entidad de notificaciones, un servicio específico como el de tu móvil, o las notificaciones internas de Home Assistant. Debe estar configurado previamente en HA. No se selecciona ningún móvil automáticamente ni se utiliza el envío genérico `notify.notify`.
 3. Configura lluvia o tormenta y/o viento fuerte. El umbral de viento es ajustable entre 10 y 100 km/h; por defecto, 30 km/h.
 4. Elige antelación de 15, 30 o 60 minutos, horario permitido e intervalo mínimo de 30, 60, 120 o 240 minutos. Por defecto: 30 minutos, 08:00–22:00 y 120 minutos. Se usa la zona horaria de HA. Un horario puede cruzar medianoche; inicio y fin iguales permiten todo el día.
@@ -12,6 +12,21 @@ Disponibles desde Eguraldi 0.5.0. **Desactivados por defecto**, independientes p
 6. Cuando tiendas, pulsa **Tengo ropa tendida** en la tarjeta **¿Puedo tender fuera?**. Al recogerla, pulsa **Ya he recogido la ropa**. También puedes usar la entidad interruptor del mismo nombre desde HA o en tus automatizaciones.
 
 La sesión caduca a las 24 horas. Desactivar los avisos, cambiar de localidad, coordenadas, estación o destino cancela la sesión; hay que marcar de nuevo que tienes ropa fuera. Cambiar otras preferencias mantiene la sesión. Un reinicio conserva una sesión válida, los riesgos ya avisados y el intervalo mínimo. Los destinos no se exponen en las tarjetas ni en sus atributos.
+
+## Blueprint y destinos configurables desde Notificaciones
+
+Desde 0.15.0, **Ropa tendida** comparte el apartado **Notificaciones** con los avisos oficiales y el resumen diario. Su blueprint se añade automáticamente a **Planos**. No se activa ningún envío al actualizar, ni se cambia un destino directo que ya estuviera configurado.
+
+Para elegir acciones de Telegram, móvil, voz o varios destinos:
+
+1. En **Planos**, abre **Eguraldi · Ropa tendida / Arropa esekia** y crea una automatización. Elige la localidad, idioma y acciones de envío. Usa `{{ eguraldi_message }}` como mensaje y `{{ eguraldi_title }}` como título si se admite. En Telegram selecciona **Texto sin formato**, el chat y, cuando corresponda, el ID del tema del grupo.
+2. Activa **Activar envío**, guarda y habilita la automatización.
+3. En **Eguraldi → Configurar → Notificaciones → Ropa tendida**, selecciona **Blueprint · elegir acciones de envío** como destino. Ajusta lluvia, viento, antelación, horario e intervalo mínimo; activa los avisos y guarda.
+4. Al tender, marca **Tengo ropa tendida**. Al recoger, marca **Ya he recogido la ropa**. Los umbrales y el seguimiento se gestionan en Eguraldi; las acciones de entrega, en la automatización.
+
+En este modo la tarjeta muestra **Aviso entregado a la automatización; revisa sus trazas**. No significa que Telegram o el teléfono hayan confirmado recepción. El evento se registra antes de emitirse y no se reproduce si la automatización estaba desactivada o falló el destino. Por eso debes configurar la automatización antes de iniciar el seguimiento. Se descartan eventos con más de cinco minutos, si ya no hay ropa fuera o si ha comenzado otra sesión. Ejecutar el blueprint manualmente sin un evento válido no envía una alerta simulada.
+
+Los destinos directos anteriores siguen funcionando: elige **Home Assistant**, una entidad o un servicio de notificación si prefieres no utilizar el blueprint. Cada localidad usa un único modo de entrega; no se envía simultáneamente por el destino directo y por eventos del blueprint.
 
 ## Qué detecta y qué límites tiene
 

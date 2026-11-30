@@ -49,13 +49,13 @@ Su desarrollo propio se centra en conectar esa información con cada hogar:
 
 ## Notificaciones sin abrir el panel
 
-Dos blueprints opcionales: **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Elige acciones de Telegram, aplicación móvil, notificación de HA o cualquier destino que tengas configurado. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
+Tres blueprints opcionales: **ropa tendida** con lluvia y viento, **avisos oficiales por zona**, filtrados por nivel y fenómeno, y **resumen programado** con hora, días y contenido configurables. Elige acciones de Telegram, aplicación móvil, notificación de HA o cualquier destino que tengas configurado. Mensajes en castellano o euskera, con envío **desactivado por defecto**. Accede desde **Configurar → Notificaciones** en la integración. [Configuración y límites](docs/NOTIFICATIONS.md).
 
-**Desde Eguraldi 0.14.0, los dos blueprints se añaden automáticamente a HA al configurar la integración**, también al actualizar una instalación anterior. Están incluidos en el paquete: no necesitas importarlos desde GitHub. Si ya los habías importado, se reutilizan esas copias sin sobrescribirlas. Todavía debes crear y activar una automatización para cada envío; instalar Eguraldi no envía mensajes.
+**Desde Eguraldi 0.14.0, los blueprints se añaden automáticamente a HA al configurar la integración**, también al actualizar una instalación anterior. El de ropa tendida se añade desde 0.15.0. Están incluidos en el paquete: no necesitas importarlos desde GitHub. Si ya los habías importado, se reutilizan esas copias sin sobrescribirlas. Todavía debes crear y activar una automatización para cada envío; instalar Eguraldi no envía mensajes.
 
 1. Configura primero el destino en HA: Telegram, la aplicación móvil u otro servicio de notificaciones.
-2. Al finalizar la configuración de Eguraldi, puedes elegir **Mostrar la guía para configurar notificaciones al finalizar**. Aparecerá una notificación dentro de HA con los siguientes pasos. También puedes volver a **Eguraldi → Configurar → Notificaciones → Abrir Planos** en cualquier momento.
-3. En **Ajustes → Automatizaciones y escenas → Planos**, abre **Eguraldi · Avisos oficiales** o **Eguraldi · Resumen programado** y crea una automatización. Elige localidad, idioma y sus opciones.
+2. Al finalizar la configuración de Eguraldi, puedes elegir **Mostrar la guía para configurar notificaciones al finalizar**. Aparecerá una notificación dentro de HA con los siguientes pasos. También puedes volver a **Eguraldi → Configurar → Notificaciones → Avisos oficiales y resumen diario → Abrir Planos** en cualquier momento.
+3. En **Ajustes → Automatizaciones y escenas → Planos**, abre **Eguraldi · Avisos oficiales**, **Eguraldi · Resumen programado** o **Eguraldi · Ropa tendida** y crea una automatización. Elige localidad, idioma y sus opciones.
 4. En **Acciones de envío**, añade tu servicio y destinatario. Para Telegram, selecciona el chat o su entidad de notificación y, si usas un grupo con temas, el **ID del hilo del mensaje**. Usa `{{ eguraldi_message }}` como mensaje y, si se admite, `{{ eguraldi_title }}` como título.
 5. Activa **Activar envío**, guarda y comprueba que la automatización esté habilitada. **Solo para avisos oficiales**, activa después **Activar eventos de avisos oficiales** en la configuración de Eguraldi.
 
@@ -63,6 +63,8 @@ Dos blueprints opcionales: **avisos oficiales por zona**, filtrados por nivel y 
 | --- | --- |
 | [Importar Avisos oficiales](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) | Nivel mínimo, fenómenos y si avisar al publicarse o entrar en vigor. Sin seleccionar fenómenos se admiten todos. |
 | [Importar Resumen programado](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) | Hora (inicialmente 09:15), días, contenido y formato. No necesita activar los eventos de avisos oficiales. |
+
+Para **Ropa tendida**, configura primero su automatización en Planos. En **Notificaciones → Ropa tendida**, elige **Blueprint · elegir acciones de envío**, ajusta los umbrales y activa los avisos. Cuando tiendas, marca **Tengo ropa tendida**; al recoger, **Ya he recogido la ropa**. Los destinos directos anteriores se conservan. [Guía de ropa tendida](docs/LAUNDRY_ALERTS.md).
 
 En el resumen, **Telegram HTML con negritas** requiere seleccionar también **HTML** en el modo de análisis de la acción de Telegram. Para **Visual con iconos** o los avisos oficiales usa **Texto sin formato**; para voz elige **Texto sencillo sin iconos** en el resumen. Las credenciales de Telegram se configuran en su propia integración de HA, no en Eguraldi.
 

@@ -66,7 +66,7 @@
       },
       "notification_setup": {
         "title": "Jakinarazpenak konfiguratu",
-        "description": "Amaitzean, Eguraldik **Abisu ofizialak** eta **Laburpen programatua** blueprintak gehituko ditu **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean. Dagoeneko inportatu badituzu, kopia horiek mantenduko ditu.\n\nAukerakoak dira: ez da automatizaziorik sortzen edo bidalketarik aktibatzen. Telegram, mugikorra edo beste hartzaile batzuk gero konfigura ditzakezu. Aukera hau markatuz gero, amaieran gida bat agertuko da HAren jakinarazpenetan.",
+        "description": "Amaitzean, Eguraldik **Abisu ofizialak**, **Laburpen programatua** eta **Arropa esekia** blueprintak gehituko ditu **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean. Dagoeneko inportatu badituzu, kopia horiek mantenduko ditu.\n\nAukerakoak dira: ez da automatizaziorik sortzen edo bidalketarik aktibatzen. Telegram, mugikorra edo beste hartzaile batzuk gero konfigura ditzakezu. Aukera hau markatuz gero, amaieran gida bat agertuko da HAren jakinarazpenetan.",
         "data": {
           "show_notification_setup": "Erakutsi jakinarazpenak konfiguratzeko gida amaitzean"
         }
@@ -410,7 +410,6 @@
           "station": "Estazioa aldatu",
           "home_assistant": "Home Assistant-en kokapena erabili",
           "microclimate": "Zure etxeko mikroklima",
-          "laundry": "Kanpoko arroparen abisuak",
           "notifications": "Jakinarazpenak"
         }
       },
@@ -447,7 +446,7 @@
       },
       "laundry": {
         "title": "Kanpoko arroparen abisuak",
-        "description": "Herri honetarako aukerako abisuak. Aktibatu ondoren, markatu «Arropa kanpoan dut» txartelean edo entitatean. Saioa arropa jasotzean edo 24 ordura amaitzen da. Iragarpena ordukoa da: 15, 30 edo 60 minutuko tarteak orientagarriak dira. Hasiera eta amaiera berdinak badira, egun osoa onartzen da. Arrisku mota bakoitzeko abisu bat saio bakoitzean; gutxieneko tartea berrabiarazi ondoren ere gordetzen da. Bidalketak huts eginez gero, errorea erakusten da automatikoki berriro bidali gabe.",
+        "description": "Herri honetarako aukerako abisuak. Aktibatu ondoren, markatu «Arropa kanpoan dut» txartelean edo entitatean. Saioa arropa jasotzean edo 24 ordura amaitzen da. Iragarpena ordukoa da: 15, 30 edo 60 minutuko tarteak orientagarriak dira. Hasiera eta amaiera berdinak badira, egun osoa onartzen da. Arrisku mota bakoitzeko abisu bat saio bakoitzean; gutxieneko tartea berrabiarazi ondoren ere gordetzen da. Bidalketak huts eginez gero, errorea erakusten da automatikoki berriro bidali gabe.\n\nTelegram, mugikorra, ahotsa edo hainbat hartzaile aukeratzeko, hautatu «Blueprint · bidalketa-ekintzak aukeratu». Sortu eta aktibatu Eguraldi · Arropa esekia automatizazioa Planoak atalean. Ondoren gaitu abisu hauek eta adierazi arropa kanpoan dagoela. Blueprint moduak gertaerak automatizazioari ematen dizkio; begiratu haren aztarnak bidalketa egiaztatzeko. Lehengo zuzeneko hartzaileak ere erabil daitezke.",
         "data": {
           "laundry_enabled": "Abisuak aktibatu",
           "laundry_target": "Abisuen hartzailea",
@@ -460,11 +459,19 @@
           "laundry_cooldown_minutes": "Abisuen arteko gutxieneko tartea (minutuak)"
         }
       },
-      "notifications": {
-        "title": "Jakinarazpenak",
+      "notification_blueprints": {
+        "title": "Abisu ofizialak eta eguneroko laburpena",
         "description": "**Abisu ofizialak** eta **Laburpen programatua** blueprintak automatikoki gehitzen dira. [Ireki Planoak]({blueprints_url}) automatizazioak sortzeko.\n\n1. Ireki nahi duzun blueprinta eta aukeratu herria, hizkuntza eta aukerak.\n2. Gehitu bidalketa-ekintzak eta hartzaileak. Erabili {message_example} mezuan.\n3. Aktibatu bidalketa, gorde eta gaitu automatizazioa. Abisu ofizialetarako, aktibatu ondoren inprimaki honetako etengailua. Laburpenak ez du behar.\n\nTelegram HTML formatuak Telegramen bidalketa-ekintzan HTML hautatzea ere behar du. Telegram, mugikorra edo ahotsa aurrez konfiguratu behar dira HAn.\n\nBlueprintak falta badira, [abisu ofizialak]({official_alerts_url}) edo [laburpen programatua]({daily_summary_url}) eskuz inporta ditzakezu. Lehendik dauden automatizazioak ez dira aldatzen.",
         "data": {
           "official_alerts_enabled": "Abisu ofizialen gertaerak aktibatu"
+        }
+      },
+      "notifications": {
+        "title": "Jakinarazpenak",
+        "description": "Konfiguratu hemen abisu ofizialak, eguneroko laburpena eta arropa esekiaren abisuak. Guztiak aukerakoak dira; lehengo hartzaileak eta automatizazioak mantentzen dira.",
+        "menu_options": {
+          "notification_blueprints": "Abisu ofizialak eta eguneroko laburpena",
+          "laundry": "Arropa esekia · euria eta haizea"
         }
       }
     },

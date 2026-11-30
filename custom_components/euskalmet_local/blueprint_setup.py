@@ -14,7 +14,7 @@ from homeassistant.util import yaml as yaml_util
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
-NAMES = ("official_alerts", "daily_summary")
+NAMES = ("official_alerts", "daily_summary", "laundry_alerts")
 BUNDLED = Path(__file__).parent / "blueprints"
 SOURCE = (
     "https://github.com/GOG23-Software-Studio/eguraldi/"
@@ -91,7 +91,8 @@ async def async_prepare_notification_setup(hass, entry):
     if eu:
         title = "Eguraldi · Jakinarazpenak konfiguratu"
         message = (
-            "**Abisu ofizialak** eta **Laburpen programatua** blueprintak prest "
+            "**Abisu ofizialak**, **Laburpen programatua** eta **Arropa esekia** "
+            "blueprintak prest "
             "dituzu [Planoak](/config/blueprint/dashboard) atalean. "
             "Ireki nahi duzuna eta sortu automatizazioa. Aukeratu Eguraldiren "
             "herria, hizkuntza eta bidalketa-ekintzak (Telegram, mugikorra...). "
@@ -106,7 +107,8 @@ async def async_prepare_notification_setup(hass, entry):
     else:
         title = "Eguraldi · Configurar notificaciones"
         message = (
-            "Los blueprints **Avisos oficiales** y **Resumen programado** ya "
+            "Los blueprints **Avisos oficiales**, **Resumen programado** y "
+            "**Ropa tendida** ya "
             "están disponibles en [Planos](/config/blueprint/dashboard). "
             "Abre el que quieras y crea una automatización. Elige localidad, "
             "idioma y tus acciones de envío (Telegram, móvil...). Usa "

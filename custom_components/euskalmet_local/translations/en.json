@@ -66,7 +66,7 @@
       },
       "notification_setup": {
         "title": "Set up notifications",
-        "description": "After finishing, Eguraldi adds **Official warnings** and **Scheduled summary** blueprints to **Settings → Automations & scenes → Blueprints**. Previously imported copies are preserved.\n\nThey are optional: no automations are created and no delivery is enabled. You can configure Telegram, mobile or other destinations later. Select this option to show a setup guide in HA notifications after finishing.",
+        "description": "After finishing, Eguraldi adds **Official warnings**, **Scheduled summary** and **Laundry** blueprints to **Settings → Automations & scenes → Blueprints**. Previously imported copies are preserved.\n\nThey are optional: no automations are created and no delivery is enabled. You can configure Telegram, mobile or other destinations later. Select this option to show a setup guide in HA notifications after finishing.",
         "data": {
           "show_notification_setup": "Show the notification setup guide after finishing"
         }
@@ -393,7 +393,6 @@
           "station": "Change station",
           "home_assistant": "Use Home Assistant location",
           "microclimate": "Your home microclimate",
-          "laundry": "Laundry alerts",
           "notifications": "Notifications"
         }
       },
@@ -430,7 +429,7 @@
       },
       "laundry": {
         "title": "Laundry alerts",
-        "description": "Optional alerts for this locality. After enabling, turn on «Laundry outside» in the card or entity. A session ends when switched off or after 24 h. Forecast resolution is hourly: 15, 30 or 60 minutes are approximate lead times. Equal start and end times allow alerts all day. One alert per risk type and session; cooldown survives restarts. Delivery errors are shown without automatic retries.",
+        "description": "Optional alerts for this locality. After enabling, turn on «Laundry outside» in the card or entity. A session ends when switched off or after 24 h. Forecast resolution is hourly: 15, 30 or 60 minutes are approximate lead times. Equal start and end times allow alerts all day. One alert per risk type and session; cooldown survives restarts. Delivery errors are shown without automatic retries.\n\nTo choose Telegram, mobile, voice or multiple destinations, select the Blueprint destination. Create and enable the Eguraldi Laundry automation from Blueprints. Then enable these warnings and mark your laundry outside when hanging it out. Blueprint mode hands events to the automation; check its traces for delivery. Existing direct destinations remain available.",
         "data": {
           "laundry_enabled": "Enable alerts",
           "laundry_target": "Notification destination",
@@ -443,11 +442,19 @@
           "laundry_cooldown_minutes": "Minimum interval between alerts (minutes)"
         }
       },
-      "notifications": {
-        "title": "Notifications",
+      "notification_blueprints": {
+        "title": "Official warnings and daily summary",
         "description": "The **Official warnings** and **Scheduled summary** blueprints are added automatically. [Open Blueprints]({blueprints_url}) to create automations.\n\n1. Open a blueprint and choose locality, language and options.\n2. Add delivery actions and recipients. Use {message_example} as the message.\n3. Enable delivery, save and enable the automation. For official warnings, then enable this form switch. Scheduled summaries do not require it.\n\nTelegram HTML also requires HTML in the Telegram action. Set up Telegram, mobile or voice in HA first.\n\nIf blueprints are missing, import [official warnings]({official_alerts_url}) or [scheduled summary]({daily_summary_url}) manually. Existing automations are not modified.",
         "data": {
           "official_alerts_enabled": "Enable official warning events"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Configure official warnings, the daily summary and laundry warnings here. All are optional; existing destinations and automations are preserved.",
+        "menu_options": {
+          "notification_blueprints": "Official warnings and daily summary",
+          "laundry": "Laundry · rain and wind"
         }
       }
     },

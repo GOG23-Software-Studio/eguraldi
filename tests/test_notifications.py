@@ -448,3 +448,127 @@ def test_visual_html_and_plain_summary_share_fresh_measurements_and_escape_text(
     result = daily_message(source, "Ortuella", ["current"], "eu", NOW)
     assert "Tenperatura: 12,4 °C" in result["message"]
     assert "Hezetasuna:" not in result["message"] and "Haizea:" not in result["message"]
+
+
+def test_laundry_blueprint_event_and_delivery_require_the_current_session(
+    tmp_path, monkeypatch
+):
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import config_validation as cv
+    from homeassistant.helpers.script import Script
+
+    from custom_components.euskalmet_local import laundry
+
+    async def scenario():
+        hass = HomeAssistant(str(tmp_path))
+        monkeypatch.setattr(dt_util, "utcnow", lambda: NOW)
+        monkeypatch.setattr(dt_util, "now", lambda: dt_util.as_local(NOW))
+        monkeypatch.setattr(
+            laundry.er,
+            "async_get",
+            lambda hass: SimpleNamespace(
+                async_get_entity_id=lambda *args: "switch.laundry_test"
+            ),
+        )
+        source = coordinator()
+        source.hourly_forecast_updated = NOW
+        source.data["forecast_hourly"] = {
+            "at": NOW.isoformat(),
+            "for": NOW.isoformat(),
+            "trends": {
+                "set": [
+                    {
+                        "range": "[09:00..10:00)",
+                        "precipitation": {"value": 1},
+                        "windspeed": {"value": 0},
+                    }
+                ]
+            },
+        }
+        entry = SimpleNamespace(
+            entry_id="one",
+            title="Eguraldi",
+            data={"locality": "Ortuella"},
+            options={"laundry_enabled": True, "laundry_target": "blueprint"},
+            runtime_data=source,
+            async_on_unload=lambda callback: None,
+        )
+        events, delivered = [], []
+        hass.bus.async_listen(
+            laundry.EVENT_LAUNDRY, lambda event: events.append(event.data)
+        )
+        hass.bus.async_listen(
+            "eguraldi_test_delivery", lambda event: delivered.append(event.data)
+        )
+        monitor = laundry.LaundryCoordinator(hass, entry)
+        await monitor.async_initialize()
+        await monitor.async_set_active(True)
+        await hass.async_block_till_done()
+        assert len(events) == 1 and events[0]["risks"] == ["rain"]
+        assert monitor.status == "event_emitted"
+        restarted = laundry.LaundryCoordinator(hass, entry)
+        await restarted.async_initialize()
+        await restarted.async_refresh()
+        await hass.async_block_till_done()
+        assert len(events) == 1
+        config = blueprint(
+            "laundry_alerts",
+            enabled=True,
+            delivery=[
+                {
+                    "event": "eguraldi_test_delivery",
+                    "event_data": {"message": "{{ eguraldi_message }}"},
+                }
+            ],
+        )
+        trigger = SimpleNamespace(
+            platform="event", event=SimpleNamespace(data=events[0])
+        )
+        for state, started, count in [
+            ("off", NOW.isoformat(), 0),
+            ("on", "different-session", 0),
+            ("on", NOW.isoformat(), 1),
+        ]:
+            hass.states.async_set(
+                "switch.laundry_test",
+                state,
+                {"alerts_enabled": True, "session_started": started},
+            )
+            script = Script(
+                hass, cv.SCRIPT_SCHEMA(config["actions"]), "Laundry", "automation"
+            )
+            await script.async_run({**config["variables"], "trigger": trigger})
+            await hass.async_block_till_done()
+            assert len(delivered) == count
+        assert "Se espera lluvia próximamente en Ortuella" in delivered[0]["message"]
+        for enabled, language, expires, count in [
+            (False, "es", NOW + timedelta(minutes=5), 1),
+            (True, "es", NOW - timedelta(seconds=1), 1),
+            (True, "eu", NOW + timedelta(minutes=5), 2),
+        ]:
+            trigger.event.data["expires_at"] = expires.isoformat()
+            config = blueprint(
+                "laundry_alerts",
+                enabled=enabled,
+                language=language,
+                delivery=[
+                    {
+                        "event": "eguraldi_test_delivery",
+                        "event_data": {"message": "{{ eguraldi_message }}"},
+                    }
+                ],
+            )
+            script = Script(
+                hass,
+                cv.SCRIPT_SCHEMA(config["actions"]),
+                "Laundry filters",
+                "automation",
+            )
+            await script.async_run({**config["variables"], "trigger": trigger})
+            await hass.async_block_till_done()
+            assert len(delivered) == count
+        assert "Laster euria" in delivered[-1]["message"]
+        await monitor.async_shutdown()
+        await restarted.async_shutdown()
+
+    asyncio.run(scenario())

@@ -66,7 +66,7 @@
       },
       "notification_setup": {
         "title": "Configurar notificaciones",
-        "description": "Al finalizar, Eguraldi añadirá los blueprints **Avisos oficiales** y **Resumen programado** a **Ajustes → Automatizaciones y escenas → Planos**. Si ya los importaste, conservará esas copias.\n\nSon opcionales: no se crean automatizaciones ni se activan envíos. Puedes configurar Telegram, móvil u otros destinos después. Si marcas esta opción, al finalizar aparecerá una guía en las notificaciones de HA.",
+        "description": "Al finalizar, Eguraldi añadirá los blueprints **Avisos oficiales**, **Resumen programado** y **Ropa tendida** a **Ajustes → Automatizaciones y escenas → Planos**. Si ya los importaste, conservará esas copias.\n\nSon opcionales: no se crean automatizaciones ni se activan envíos. Puedes configurar Telegram, móvil u otros destinos después. Si marcas esta opción, al finalizar aparecerá una guía en las notificaciones de HA.",
         "data": {
           "show_notification_setup": "Mostrar la guía para configurar notificaciones al finalizar"
         }
@@ -410,7 +410,6 @@
           "station": "Cambiar estación",
           "home_assistant": "Usar ubicación de Home Assistant",
           "microclimate": "Microclima de tu casa",
-          "laundry": "Avisos de ropa tendida",
           "notifications": "Notificaciones"
         }
       },
@@ -447,7 +446,7 @@
       },
       "laundry": {
         "title": "Avisos de ropa tendida",
-        "description": "Avisos opcionales para esta localidad. Tras activarlos, marca «Tengo ropa tendida» en la tarjeta o en la entidad. La sesión termina al recoger la ropa o a las 24 h. La previsión tiene resolución horaria: 15, 30 o 60 min son márgenes orientativos. Inicio y fin iguales permiten avisos todo el día. Un aviso por tipo de riesgo y sesión; el intervalo mínimo también se conserva tras reiniciar. Si falla la entrega, se muestra el error sin reenviar automáticamente.",
+        "description": "Avisos opcionales para esta localidad. Tras activarlos, marca «Tengo ropa tendida» en la tarjeta o en la entidad. La sesión termina al recoger la ropa o a las 24 h. La previsión tiene resolución horaria: 15, 30 o 60 min son márgenes orientativos. Inicio y fin iguales permiten avisos todo el día. Un aviso por tipo de riesgo y sesión; el intervalo mínimo también se conserva tras reiniciar. Si falla la entrega, se muestra el error sin reenviar automáticamente.\n\nPara elegir acciones de Telegram, móvil, voz o varios destinos, selecciona «Blueprint · elegir acciones de envío». Crea y activa la automatización Eguraldi · Ropa tendida desde Planos. Después activa estos avisos y marca Tengo ropa tendida cuando tiendas. El modo Blueprint entrega eventos a la automatización; consulta sus trazas para comprobar el envío. Los destinos directos anteriores siguen disponibles.",
         "data": {
           "laundry_enabled": "Activar avisos",
           "laundry_target": "Destino de los avisos",
@@ -460,11 +459,19 @@
           "laundry_cooldown_minutes": "Intervalo mínimo entre avisos (minutos)"
         }
       },
-      "notifications": {
-        "title": "Notificaciones",
+      "notification_blueprints": {
+        "title": "Avisos oficiales y resumen diario",
         "description": "Los blueprints **Avisos oficiales** y **Resumen programado** se añaden automáticamente. [Abrir Planos]({blueprints_url}) para crear sus automatizaciones.\n\n1. Abre el blueprint que quieras y selecciona localidad, idioma y opciones.\n2. Añade tus acciones de envío y destinatarios. Usa {message_example} como mensaje.\n3. Activa «Activar envío», guarda y habilita la automatización. Para avisos oficiales, activa después el interruptor de este formulario. El resumen no lo necesita.\n\nTelegram HTML requiere seleccionar también HTML en la acción de Telegram. Telegram, móvil o voz deben estar configurados previamente en HA.\n\nSi faltan los blueprints, puedes importar [avisos oficiales]({official_alerts_url}) o [resumen programado]({daily_summary_url}) manualmente. No se modifican tus automatizaciones existentes.",
         "data": {
           "official_alerts_enabled": "Activar eventos de avisos oficiales"
+        }
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "description": "Configura aquí los avisos oficiales, el resumen diario y los avisos de ropa tendida. Todos son opcionales; conserva tus destinos y automatizaciones actuales.",
+        "menu_options": {
+          "notification_blueprints": "Avisos oficiales y resumen diario",
+          "laundry": "Ropa tendida · lluvia y viento"
         }
       }
     },

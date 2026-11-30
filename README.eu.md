@@ -38,13 +38,13 @@ Garapen propioa etxe bakoitzaren beharretan oinarritzen da:
 
 ## Jakinarazpenak panela ireki gabe
 
-Aukerako bi blueprint: **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. Hautatu HAn konfiguratutako Telegram, mugikorreko aplikazioa, HAren jakinarazpenak edo beste bidalketa-ekintza batzuk. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
+Aukerako hiru blueprint: **arropa esekia**, euriarekin eta haizearekin, **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. Hautatu HAn konfiguratutako Telegram, mugikorreko aplikazioa, HAren jakinarazpenak edo beste bidalketa-ekintza batzuk. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
 
-**Eguraldi 0.14.0 bertsiotik aurrera, bi blueprintak automatikoki gehitzen dira HAn integrazioa konfiguratzean**, baita aurreko instalazio bat eguneratzean ere. Paketean sartuta daude: ez dituzu GitHubetik inportatu behar. Lehendik inportatuta badaude, kopia horiek erabiltzen dira, gainidatzi gabe. Bidalketa bakoitzerako automatizazio bat sortu eta aktibatu behar duzu oraindik; Eguraldi instalatze hutsak ez du mezurik bidaltzen.
+**Eguraldi 0.14.0 bertsiotik aurrera, blueprintak automatikoki gehitzen dira HAn integrazioa konfiguratzean**, baita aurreko instalazio bat eguneratzean ere. Arropa esekiarena 0.15.0 bertsiotik gehitzen da. Paketean sartuta daude: ez dituzu GitHubetik inportatu behar. Lehendik inportatuta badaude, kopia horiek erabiltzen dira, gainidatzi gabe. Bidalketa bakoitzerako automatizazio bat sortu eta aktibatu behar duzu oraindik; Eguraldi instalatze hutsak ez du mezurik bidaltzen.
 
 1. Konfiguratu lehenik hartzailea HAn: Telegram, mugikorreko aplikazioa edo beste jakinarazpen-zerbitzu bat.
-2. Eguraldiren konfigurazioa amaitzean, **Erakutsi jakinarazpenak konfiguratzeko gida amaitzean** aukera hauta dezakezu. Gida HAren jakinarazpenetan agertuko da. Edozein unetan ere ireki dezakezu **Eguraldi → Konfiguratu → Jakinarazpenak → Ireki Planoak**.
-3. **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean, ireki **Eguraldi · Abisu ofizialak** edo **Eguraldi · Laburpen programatua** eta sortu automatizazioa. Aukeratu herria, hizkuntza eta aukerak.
+2. Eguraldiren konfigurazioa amaitzean, **Erakutsi jakinarazpenak konfiguratzeko gida amaitzean** aukera hauta dezakezu. Gida HAren jakinarazpenetan agertuko da. Edozein unetan ere ireki dezakezu **Eguraldi → Konfiguratu → Jakinarazpenak → Abisu ofizialak eta eguneroko laburpena → Ireki Planoak**.
+3. **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean, ireki **Eguraldi · Abisu ofizialak**, **Eguraldi · Laburpen programatua** edo **Eguraldi · Arropa esekia** eta sortu automatizazioa. Aukeratu herria, hizkuntza eta aukerak.
 4. **Bidalketa-ekintzak** atalean, gehitu zerbitzua eta hartzailea. Telegramen, hautatu txata edo haren jakinarazpen-entitatea eta, gaikako talde bat erabiltzen baduzu, **mezuaren hariaren IDa**. Erabili `{{ eguraldi_message }}` mezuan eta, onartzen bada, `{{ eguraldi_title }}` izenburuan.
 5. Aktibatu **Bidalketa aktibatu**, gorde eta egiaztatu automatizazioa gaituta dagoela. **Abisu ofizialetarako soilik**, aktibatu ondoren **Abisu ofizialen gertaerak aktibatu** Eguraldiren konfigurazioan.
 
@@ -52,6 +52,8 @@ Aukerako bi blueprint: **zonako abisu ofizialak**, mailaren eta fenomenoaren ara
 | --- | --- |
 | [Abisu ofizialak inportatu](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) | Gutxieneko maila, fenomenoak eta argitaratzean edo indarrean sartzean abisatzea. Fenomenorik hautatu ezean, guztiak onartzen dira. |
 | [Laburpen programatua inportatu](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) | Ordua (hasieran 09:15), egunak, edukia eta formatua. Ez du abisu ofizialen gertaerak aktibatzea behar. |
+
+**Arropa esekiarentzat**, konfiguratu lehenik automatizazioa Planoak atalean. **Jakinarazpenak → Arropa esekia** atalean, hautatu **Blueprint · bidalketa-ekintzak aukeratu**, doitu atalaseak eta aktibatu abisuak. Arropa esekitzean, adierazi kanpoan dagoela; jasotzean, amaitu saioa. Lehengo zuzeneko hartzaileak mantentzen dira. [Arropa esekiaren gida](docs/LAUNDRY_ALERTS.md) (gaztelaniaz).
 
 Laburpenean, **Telegram HTML letra lodiz** aukerak Telegramen bidalketa-ekintzako **HTML** analisi-modua behar du. **Ikonoekin** formaturako eta abisu ofizialetarako, erabili **Testu soila**; ahotserako, aukeratu **Testu soila** laburpenean, ikonorik gabe. Telegramen kredentzialak HAko Telegram integrazioan konfiguratzen dira, ez Eguraldin.
 

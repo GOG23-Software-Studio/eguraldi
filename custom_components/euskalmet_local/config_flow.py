@@ -688,12 +688,18 @@ class EuskalmetLocalOptionsFlow(config_entries.OptionsFlow):
                 "locality",
                 "station",
                 "microclimate",
-                "laundry",
                 "notifications",
             ],
         )
 
     async def async_step_notifications(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_notification_blueprints(user_input)
+        return self.async_show_menu(
+            step_id="notifications", menu_options=["notification_blueprints", "laundry"]
+        )
+
+    async def async_step_notification_blueprints(self, user_input=None):
         if user_input is not None:
             return self.async_create_entry(
                 title="",
@@ -703,7 +709,7 @@ class EuskalmetLocalOptionsFlow(config_entries.OptionsFlow):
                 },
             )
         return self.async_show_form(
-            step_id="notifications",
+            step_id="notification_blueprints",
             description_placeholders={
                 "blueprints_url": "/config/blueprint/dashboard",
                 **{

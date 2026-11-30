@@ -41,6 +41,7 @@ def test_public_package(tmp_path):
             "blueprint_setup.py",
             "blueprints/official_alerts.yaml",
             "blueprints/daily_summary.yaml",
+            "blueprints/laundry_alerts.yaml",
         ):
             assert "custom_components/euskalmet_local/" + name in names
         for obsolete in ("weather-radar-card-euskalmet.js", "README.md"):
