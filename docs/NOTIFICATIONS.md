@@ -2,13 +2,15 @@
 
 Desde Eguraldi 0.13.0 puedes recibir información aunque el panel de HA no esté abierto. Home Assistant debe seguir encendido y conectado. Hay dos blueprints independientes, desactivados por defecto y sin destinatarios preseleccionados.
 
+**No se añaden automáticamente al instalar Eguraldi desde HACS / Marketplace.** Importar un blueprint guarda una plantilla en **Planos**; todavía debes crear y habilitar una automatización con su localidad, opciones y acciones de envío. Puedes usar uno, ambos o ninguno.
+
 ## Configuración desde Home Assistant
 
 1. Abre **Ajustes → Dispositivos y servicios → Eguraldi → Configurar → Notificaciones**.
-2. Usa el enlace para importar el blueprint que quieras. También están disponibles en [Avisos oficiales](../blueprints/automation/eguraldi/official_alerts.yaml) y [Resumen programado](../blueprints/automation/eguraldi/daily_summary.yaml).
+2. Usa el enlace para importar el blueprint que quieras: [Importar Avisos oficiales](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) o [Importar Resumen programado](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml). Si My Home Assistant no encuentra tu instancia, importa la URL del [archivo de avisos](../blueprints/automation/eguraldi/official_alerts.yaml) o del [archivo de resumen](../blueprints/automation/eguraldi/daily_summary.yaml) desde **Ajustes → Automatizaciones y escenas → Planos → Importar plano**.
 3. Crea una automatización, selecciona tu localidad de Eguraldi, el idioma del mensaje (castellano o euskera) y las opciones.
 4. En **Acciones de envío**, añade la acción de notificación que ya utilices en HA: Telegram, aplicación móvil, notificación persistente, voz u otro destino. Puedes añadir varias acciones.
-5. En el campo de mensaje utiliza `{{ eguraldi_message }}`. Si el destino admite título, utiliza `{{ eguraldi_title }}`. El destinatario y cualquier formato especial del servicio se configuran en esa misma acción.
+5. En el campo de mensaje utiliza `{{ eguraldi_message }}`. Si el destino admite título, utiliza `{{ eguraldi_title }}`. El destinatario y cualquier formato especial del servicio se configuran en esa misma acción. En Telegram puedes seleccionar el chat mediante su entidad de notificación o identificador; para un tema de un supergrupo añade además su **ID del hilo del mensaje** (`message_thread_id`).
 6. Activa **Activar envío** en el blueprint, guarda y habilita la automatización. **Para avisos oficiales, activa después el interruptor de avisos en la configuración de Eguraldi**. El resumen programado no necesita ese interruptor.
 
 Los blueprints se importan por separado; instalar o actualizar Eguraldi desde HACS no crea automatizaciones ni reemplaza las existentes. Los enlaces de importación requieren acceso al repositorio público desde HA. No se modifica ningún resumen diario que ya tengas.
@@ -47,4 +49,10 @@ El resumen muestra nivel, fenómeno y periodo de cada aviso, sin repetir el comu
 
 Para comprobar el formato dentro de HA, puedes elegir **Notificaciones persistentes: Crear** e introducir las dos variables de mensaje y título. Para Telegram o el móvil, selecciona la acción correspondiente de tu instalación y su destinatario. Eguraldi no solicita tokens de Telegram ni guarda credenciales de esos servicios.
 
-Si Telegram tiene formato Markdown o HTML activado, configura la acción para texto plano o adapta el escapado a ese servicio: el comunicado oficial puede contener caracteres especiales. Puedes comprobar el mensaje con la acción de resumen antes de elegir un destinatario real.
+Para el resumen con formato **Telegram HTML con negritas**, selecciona **HTML** en la acción de Telegram. Para los avisos oficiales y los formatos visual o sencillo, selecciona **Texto sin formato**: el comunicado puede contener caracteres especiales. Puedes comprobar el texto con la acción de resumen, que no envía mensajes.
+
+## Comprobar y mantener las automatizaciones
+
+En el **resumen programado**, el menú **Ejecutar acciones** envía una prueba real a los destinos configurados si **Activar envío** está activo y el día actual está seleccionado. Después abre **Trazas** para comprobar el resultado. Los **avisos oficiales** necesitan un evento meteorológico válido: ejecutarlos manualmente sin ese evento no simula una alerta.
+
+Una actualización de Eguraldi desde HACS no reimporta los blueprints ni crea automatizaciones. Si las notas de una versión piden actualizar el blueprint, usa **Planos → menú del blueprint → Volver a importar el plano** y revisa las automatizaciones que lo utilizan. No es necesario reimportarlo para cada actualización de la integración.

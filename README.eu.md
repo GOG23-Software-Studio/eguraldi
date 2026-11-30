@@ -40,6 +40,23 @@ Garapen propioa etxe bakoitzaren beharretan oinarritzen da:
 
 Aukerako bi blueprint: **zonako abisu ofizialak**, mailaren eta fenomenoaren arabera iragazita, eta **laburpen programatua**, ordua, egunak eta edukia aukeratuta. Hautatu HAn konfiguratutako Telegram, mugikorreko aplikazioa, HAren jakinarazpenak edo beste bidalketa-ekintza batzuk. Mezuak euskaraz edo gaztelaniaz; bidalketa **lehenespenez desaktibatuta**. Integrazioan, ireki **Konfiguratu → Jakinarazpenak**. [Konfigurazioa eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
 
+**Blueprintak ez dira automatikoki gehitzen Eguraldi HACS / Marketplace-tik instalatzean.** Behin inportatu behar dira, eta ondoren nahi duzun bidalketa bakoitzerako automatizazio bat sortu. Integrazioa instalatzea, blueprinta inportatzea eta automatizazioa aktibatzea urrats desberdinak dira; Eguraldi instalatze hutsak ez du mezurik bidaltzen.
+
+1. Konfiguratu lehenik hartzailea HAn: Telegram, mugikorreko aplikazioa edo beste jakinarazpen-zerbitzu bat.
+2. Ireki **Ezarpenak → Gailuak eta zerbitzuak → Eguraldi → Konfiguratu → Jakinarazpenak**. Inportatu **Abisu ofizialak**, **Laburpen programatua** edo biak, bertako esteken bidez. Beheko esteka zuzenak ere erabil ditzakezu.
+3. **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean, ireki inportatutako blueprinta eta sortu automatizazioa. Aukeratu herria, hizkuntza eta aukerak.
+4. **Bidalketa-ekintzak** atalean, gehitu zerbitzua eta hartzailea. Telegramen, hautatu txata edo haren jakinarazpen-entitatea eta, gaikako talde bat erabiltzen baduzu, **mezuaren hariaren IDa**. Erabili `{{ eguraldi_message }}` mezuan eta, onartzen bada, `{{ eguraldi_title }}` izenburuan.
+5. Aktibatu **Bidalketa aktibatu**, gorde eta egiaztatu automatizazioa gaituta dagoela. **Abisu ofizialetarako soilik**, aktibatu ondoren **Abisu ofizialen gertaerak aktibatu** Eguraldiren konfigurazioan.
+
+| Blueprinta | Aukeratu beharrekoa |
+| --- | --- |
+| [Abisu ofizialak inportatu](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fofficial_alerts.yaml) | Gutxieneko maila, fenomenoak eta argitaratzean edo indarrean sartzean abisatzea. Fenomenorik hautatu ezean, guztiak onartzen dira. |
+| [Laburpen programatua inportatu](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGOG23-Software-Studio%2Feguraldi%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feguraldi%2Fdaily_summary.yaml) | Ordua (hasieran 09:15), egunak, edukia eta formatua. Ez du abisu ofizialen gertaerak aktibatzea behar. |
+
+Laburpenean, **Telegram HTML letra lodiz** aukerak Telegramen bidalketa-ekintzako **HTML** analisi-modua behar du. **Ikonoekin** formaturako eta abisu ofizialetarako, erabili **Testu soila**; ahotserako, aukeratu **Testu soila** laburpenean, ikonorik gabe. Telegramen kredentzialak HAko Telegram integrazioan konfiguratzen dira, ez Eguraldin.
+
+HACSen eguneraketek **ez dituzte dagoeneko inportatutako blueprintak eguneratzen**. Blueprintaren aldaketa bat iragartzen denean, erabili **Planoak → blueprintaren menua → Berriro inportatu**, eta berrikusi automatizazioen aukerak. [Gida osoa, egiaztapena eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
+
 ## Eguraldiren titularrak
 
 Lerro bakarreko karusela: uneko eguraldia, espero den euria eta haizea, minimoak/maximoak, planak, Mikroklima eta eguneraketak, abisu ofizialekin batera. Gaiak, ordena, abiadura eta luzera ikusizko editorean aukera daitezke. Probabilitateak iturriak argitaratzen dituenean soilik agertzen dira; iraungitako datuak ezkutatzen dira. [Titularren konfigurazioa](docs/HEADLINES.md) (gaztelaniaz).
@@ -134,6 +151,7 @@ Grafikoak zure sentsorea, estazioa eta tokiko doikuntza alderatzen ditu egiaztat
 4. Sartu [Open Data Euskadiko](https://api.euskadi.eus/opendata-apikey/#/) kontuaren helbide elektronikoa eta `privatekey.pem` fitxategiaren eduki osoa.
 5. Utzi **Home Assistant-en kokapena** hautatuta, edo aukeratu **Beste herri bat**. Berrikusi udalerria eta estazioa gorde aurretik.
 6. Gehitu **Eguraldi** txartela zure panelera. Aukeratu ikuspegia eta kokapena editore bisualean.
+7. **Aukerakoa: jakinarazpenak eta eguneroko laburpena.** Eguraldin, ireki **Konfiguratu → Jakinarazpenak** eta inportatu nahi dituzun blueprintak; ondoren sortu eta aktibatu automatizazioak. [Urratsak eta inportatzeko estekak](#jakinarazpenak-panela-ireki-gabe). Ez dira automatikoki gehitzen edo aktibatzen.
 
 Home Assistant **2026.8 edo berriagoa**, Internet eta Open Data Euskadiko doako kontua behar dira. Aktibazio-mezua ez bada iristen, begiratu spam karpeta edo saiatu **Google bidez sartzen**. Laguntzaileak gakoak deskargatzeko esteka du.
 
