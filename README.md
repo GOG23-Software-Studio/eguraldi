@@ -56,7 +56,7 @@ Tres blueprints opcionales: **ropa tendida** con lluvia y viento, **avisos ofici
 1. Configura primero el destino en HA: Telegram, la aplicación móvil u otro servicio de notificaciones.
 2. Al finalizar la configuración de Eguraldi, puedes elegir **Mostrar la guía para configurar notificaciones al finalizar**. Aparecerá una notificación dentro de HA con los siguientes pasos. También puedes volver a **Eguraldi → Configurar → Notificaciones → Avisos oficiales y resumen diario → Abrir Planos** en cualquier momento.
 3. En **Ajustes → Automatizaciones y escenas → Planos**, abre **Eguraldi · Avisos oficiales**, **Eguraldi · Resumen programado** o **Eguraldi · Ropa tendida** y crea una automatización. Elige localidad, idioma y sus opciones.
-4. En **Acciones de envío**, añade tu servicio y destinatario. Para Telegram, selecciona el chat o su entidad de notificación y, si usas un grupo con temas, el **ID del hilo del mensaje**. Usa `{{ eguraldi_message }}` como mensaje y, si se admite, `{{ eguraldi_title }}` como título.
+4. Activa los canales que quieras y selecciona sus destinatarios. En **Telegram**, elige **Bot y chat** y el número de **Tema del grupo** si lo utilizas. No necesitas escribir variables ni crear una acción de envío.
 5. Activa **Activar envío**, guarda y comprueba que la automatización esté habilitada. **Solo para avisos oficiales**, activa después **Activar eventos de avisos oficiales** en la configuración de Eguraldi.
 
 | Blueprint | Qué debes elegir |
@@ -66,7 +66,7 @@ Tres blueprints opcionales: **ropa tendida** con lluvia y viento, **avisos ofici
 
 Para **Ropa tendida**, configura primero su automatización en Planos. En **Notificaciones → Ropa tendida**, elige **Blueprint · elegir acciones de envío**, ajusta los umbrales y activa los avisos. Cuando tiendas, marca **Tengo ropa tendida**; al recoger, **Ya he recogido la ropa**. Los destinos directos anteriores se conservan. [Guía de ropa tendida](docs/LAUNDRY_ALERTS.md).
 
-En el resumen, **Telegram HTML con negritas** requiere seleccionar también **HTML** en el modo de análisis de la acción de Telegram. Para **Visual con iconos** o los avisos oficiales usa **Texto sin formato**; para voz elige **Texto sencillo sin iconos** en el resumen. Las credenciales de Telegram se configuran en su propia integración de HA, no en Eguraldi.
+Telegram prepara el formato automáticamente: resumen con negritas y avisos en texto sin formato. Alexa recibe texto sin iconos. Las credenciales de los destinos se configuran en sus propias integraciones de HA. Para servicios antiguos o acciones personalizadas utiliza **Opciones avanzadas**. Si cambias una acción antigua de Telegram al canal directo, elimina aquella para evitar duplicados.
 
 Los enlaces de importación de la tabla son una alternativa si falta algún blueprint o utilizas una versión anterior. Las actualizaciones de HACS **no sobrescriben los blueprints existentes**. Cuando se anuncie un cambio del blueprint, usa su menú en **Planos → Volver a importar el plano** y revisa las opciones de tus automatizaciones. [Guía completa, comprobación y límites](docs/NOTIFICATIONS.md).
 

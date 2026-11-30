@@ -45,7 +45,7 @@ Aukerako hiru blueprint: **arropa esekia**, euriarekin eta haizearekin, **zonako
 1. Konfiguratu lehenik hartzailea HAn: Telegram, mugikorreko aplikazioa edo beste jakinarazpen-zerbitzu bat.
 2. Eguraldiren konfigurazioa amaitzean, **Erakutsi jakinarazpenak konfiguratzeko gida amaitzean** aukera hauta dezakezu. Gida HAren jakinarazpenetan agertuko da. Edozein unetan ere ireki dezakezu **Eguraldi → Konfiguratu → Jakinarazpenak → Abisu ofizialak eta eguneroko laburpena → Ireki Planoak**.
 3. **Ezarpenak → Automatizazioak eta eszenak → Planoak** atalean, ireki **Eguraldi · Abisu ofizialak**, **Eguraldi · Laburpen programatua** edo **Eguraldi · Arropa esekia** eta sortu automatizazioa. Aukeratu herria, hizkuntza eta aukerak.
-4. **Bidalketa-ekintzak** atalean, gehitu zerbitzua eta hartzailea. Telegramen, hautatu txata edo haren jakinarazpen-entitatea eta, gaikako talde bat erabiltzen baduzu, **mezuaren hariaren IDa**. Erabili `{{ eguraldi_message }}` mezuan eta, onartzen bada, `{{ eguraldi_title }}` izenburuan.
+4. Aktibatu nahi dituzun kanalak eta hautatu hartzaileak. **Telegram** atalean aukeratu **Bot-a eta txata**, eta taldeko gaiaren zenbakia erabiltzen baduzu. Ez duzu aldagairik idatzi edo bidalketa-ekintzarik sortu behar.
 5. Aktibatu **Bidalketa aktibatu**, gorde eta egiaztatu automatizazioa gaituta dagoela. **Abisu ofizialetarako soilik**, aktibatu ondoren **Abisu ofizialen gertaerak aktibatu** Eguraldiren konfigurazioan.
 
 | Blueprinta | Aukeratu beharrekoa |
@@ -55,7 +55,7 @@ Aukerako hiru blueprint: **arropa esekia**, euriarekin eta haizearekin, **zonako
 
 **Arropa esekiarentzat**, konfiguratu lehenik automatizazioa Planoak atalean. **Jakinarazpenak → Arropa esekia** atalean, hautatu **Blueprint · bidalketa-ekintzak aukeratu**, doitu atalaseak eta aktibatu abisuak. Arropa esekitzean, adierazi kanpoan dagoela; jasotzean, amaitu saioa. Lehengo zuzeneko hartzaileak mantentzen dira. [Arropa esekiaren gida](docs/LAUNDRY_ALERTS.md) (gaztelaniaz).
 
-Laburpenean, **Telegram HTML letra lodiz** aukerak Telegramen bidalketa-ekintzako **HTML** analisi-modua behar du. **Ikonoekin** formaturako eta abisu ofizialetarako, erabili **Testu soila**; ahotserako, aukeratu **Testu soila** laburpenean, ikonorik gabe. Telegramen kredentzialak HAko Telegram integrazioan konfiguratzen dira, ez Eguraldin.
+Telegramek formatua automatikoki prestatzen du: laburpena letra lodiz eta abisuak testu soilean. Alexak ikonorik gabeko testua jasotzen du. Hartzaileen kredentzialak HAko beren integrazioetan konfiguratzen dira. Zerbitzu zaharretarako edo ekintza pertsonalizatuetarako, erabili **Aukera aurreratuak**. Telegramen lehengo ekintza zuzeneko kanalera aldatzean, kendu ekintza zaharra mezu bikoitzak saihesteko.
 
 Taulako inportazio-estekak ordezko aukera dira blueprint bat falta bada edo aurreko bertsio bat erabiltzen baduzu. HACSen eguneraketek **ez dituzte lehendik dauden blueprintak gainidazten**. Blueprintaren aldaketa bat iragartzen denean, erabili **Planoak → blueprintaren menua → Berriro inportatu**, eta berrikusi automatizazioen aukerak. [Gida osoa, egiaztapena eta mugak](docs/NOTIFICATIONS.md) (gaztelaniaz).
 
